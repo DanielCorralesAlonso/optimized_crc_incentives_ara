@@ -1,0 +1,7 @@
+Highlights
+
+- Adversarial risk analysis designs incentives without common knowledge of agents
+- Citizen and provider responses are forecast from random utilities and beliefs
+- Outcome-based contracts allow for a provider of unknown costs and risk attitude
+- Value of information shows which uncertainties are worth reducing first
+- In colorectal cancer screening, risk-based invitation and access support pay off

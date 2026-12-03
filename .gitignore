@@ -41,6 +41,8 @@ env/
 paper/*.pdf
 # filled by paper/collect_figures.sh from outputs/
 paper/figures/
+# filled by paper/export_figures.py, one file per figure for the submission system
+paper/ejor_figures/
 
 # ---- run logs and cluster job output -------------------------------------------------
 *.log

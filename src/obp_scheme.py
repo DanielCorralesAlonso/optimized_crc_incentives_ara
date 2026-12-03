@@ -221,6 +221,7 @@ def plot_obp(tab, z_star, v_pub, outpath):
     cb.ax.tick_params(length=0)
     cb.ax.yaxis.set_label_position("left")
     fig.savefig(outpath, dpi=200, bbox_inches="tight")
+    fig.savefig(os.path.splitext(outpath)[0] + ".pdf", bbox_inches="tight")  # vector, for the journal
     plt.close(fig)
     rc.__exit__(None, None, None)
 

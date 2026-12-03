@@ -160,6 +160,7 @@ def plot_v_sweep(df, path):
     ax_p.legend(frameon=False, loc="center right")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
+    fig.savefig(os.path.splitext(path)[0] + ".pdf")  # vector, for the journal
     plt.close(fig)
 
 

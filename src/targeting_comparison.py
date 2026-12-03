@@ -136,5 +136,6 @@ if __name__ == "__main__":
     ax.legend(frameon=False, fontsize=9, loc="lower right")
     fig.tight_layout()
     fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.png"), dpi=150)
+    fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.pdf"))  # vector, for the journal
     plt.close(fig)
     print(f"\n  saved: {OUTDIR}")
