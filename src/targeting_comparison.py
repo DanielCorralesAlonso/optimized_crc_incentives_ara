@@ -111,7 +111,7 @@ if __name__ == "__main__":
 
     # Figure: both arms' expected net benefit against no screening, with 95% bands.
     plt.rcParams.update({"font.size": 13})            # legible at 0.6 of the text width
-    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
     for arm, name in ARMS:
         k, c, _ = data[arm]
         ref = refine_optimum(k, c.mean(axis=0))
@@ -133,9 +133,11 @@ if __name__ == "__main__":
     ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.05 * (hi - lo))
     ax.set_xlabel("Incentive $\\mathcal{I}$ (€)")
     ax.set_ylabel("Net benefit (€ per invited citizen)")
-    ax.legend(frameon=False, fontsize=11, loc="lower left", bbox_to_anchor=(0.0, 0.0))
+    # Legend below the axes, so it does not cover the credible bands.
+    ax.legend(frameon=False, fontsize=11, ncol=2, loc="upper center",
+              bbox_to_anchor=(0.5, -0.17), columnspacing=1.2, handlelength=1.8)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.png"), dpi=150)
-    fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.pdf"))  # vector, for the journal
+    fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.png"), dpi=150, bbox_inches="tight")
+    fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.pdf"), bbox_inches="tight")  # vector, for the journal
     plt.close(fig)
     print(f"\n  saved: {OUTDIR}")

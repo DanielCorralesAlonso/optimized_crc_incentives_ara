@@ -1,0 +1,1304 @@
+\documentclass[preprint,11pt,authoryear,nonatbib]{elsarticle}
+
+
+\usepackage{doi}
+\usepackage[natbibapa]{apacite}
+\makeatletter\AtBeginDocument{\NAT@longnamesfalse}\makeatother  % APA 7: "et al." from the first citation for 3+ authors
+\renewenvironment{APACrefDOI}{\setbox0\hbox\bgroup}{\egroup}  % DOIs left out of the references for now
+\AtBeginDocument{%  group authors cited by their acronym in the text
+  \defcitealias{ine2024mortalidad}{INE, 2024}\defcitealias{ine2025poblacion}{INE, 2025}%
+  \defcitealias{redcribado2021}{PPCCR, 2021}}
+\bibliographystyle{apacite}
+
+\usepackage{subcaption} 
+\usepackage{enumitem}
+\usepackage{threeparttable}
+
+\usepackage{graphicx}
+\graphicspath{{figures/}}   % filled by paper/collect_figures.sh from outputs/
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{dsfont}
+\usepackage{xurl}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows,automata,backgrounds,fit,patterns,petri,shadows,shapes}
+\pgfdeclarepatternformonly{stripes}
+{\pgfpointorigin}{\pgfpoint{0.25cm}{0.25cm}}
+{\pgfpoint{0.25cm}{0.25cm}}
+{
+    \pgfpathmoveto{\pgfpoint{0cm}{0cm}}
+    \pgfpathlineto{\pgfpoint{0.25cm}{0.25cm}}
+    \pgfpathlineto{\pgfpoint{0.25cm}{0.12cm}}
+    \pgfpathlineto{\pgfpoint{0.12cm}{0cm}}
+    \pgfpathclose%
+    \pgfusepath{fill}
+    \pgfpathmoveto{\pgfpoint{0cm}{0.12cm}}
+    \pgfpathlineto{\pgfpoint{0cm}{0.25cm}}
+    \pgfpathlineto{\pgfpoint{0.12cm}{0.25cm}}
+    \pgfpathclose%
+    \pgfusepath{fill}
+}
+
+\usepackage{comment}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\setlength{\emergencystretch}{2em}  % avoids overfull lines without rewording
+\usepackage{bm}
+
+\usepackage{hyperref}
+\hypersetup{breaklinks=true,
+    pdftitle={Optimal incentive schemes to enhance colorectal cancer screening participation}} 
+
+
+\tikzstyle{decisionPM} = [rectangle, draw, thick, minimum size = 0.8cm, fill = green!20]
+\tikzstyle{decisionC} = [rectangle, draw, thick, minimum size=0.8cm, fill = yellow!20]
+\tikzstyle{decisionSP} = [rectangle, draw, thick, minimum size=0.8cm, fill = blue!20]
+\tikzstyle{decisionF} = [rectangle, draw, thick, minimum size=0.8cm, fill = orange!20]
+\tikzstyle{determ} = [circle, draw, thick, double, minimum size = 0.8cm]
+\tikzstyle{chance} = [circle, thick, minimum size = 0.8cm, inner sep= 1pt, draw = black, pattern = stripes, pattern color = gray!40]
+\tikzstyle{chanceD} = [circle, thick, minimum size = 0.8cm, inner sep= 1pt, draw = black, fill=green!20]
+\tikzstyle{chanceA} = [circle, thick, minimum size = 0.8cm, inner sep= 1pt, draw = black, fill = yellow!20]
+
+
+\tikzstyle{utilityPM} = [regular polygon, regular polygon sides = 6, draw, inner sep= 1pt, thick, minimum size=0.8cm, fill = green!20]
+\tikzstyle{utilityC} = [regular polygon, regular polygon sides = 6, draw, inner sep= 1pt, thick, minimum size=0.8cm, fill = yellow!20]
+\tikzstyle{utilitySP} = [regular polygon, regular polygon sides = 6, draw, inner sep= 1pt, thick, minimum size=0.8cm, fill = blue!20]
+\tikzstyle{utilityF} = [regular polygon, regular polygon sides = 6, draw, inner sep= 1pt, thick, minimum size=0.8cm, fill = orange!20]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+% ---- EJOR submission format: single column, 11pt, 1.5 line spacing, A4 with 2.5 cm margins
+\journal{European Journal of Operational Research}
+\renewcommand{\doiprefix}{}\renewcommand{\doitext}{https://doi.org/}  % APA 7 DOIs
+\usepackage{setspace}\onehalfspacing
+\usepackage[a4paper,margin=2.5cm]{geometry}
+
+\begin{document}
+
+\begin{frontmatter}
+\title{Designing incentive schemes with adversarial risk analysis: An application to colorectal cancer screening}
+
+\author[a1,a2]{Daniel Corrales\corref{cor1}}\ead{daniel.corrales@icmat.es}
+\author[a3,a4]{Carmine Apice}
+\author[a3]{Domenico Di Francesco}
+\author[a1]{David Rios Insua}
+\cortext[cor1]{Corresponding author.}
+\affiliation[a1]{organization={Mathematical Sciences Institute (ICMAT-CSIC)}, addressline={C/ Nicolás Cabrera 13-15, Campus de Cantoblanco}, postcode={28049}, city={Madrid}, country={Spain}}
+\affiliation[a2]{organization={Escuela de Doctorado, Universidad Autónoma de Madrid}, addressline={Campus de Cantoblanco}, postcode={28049}, city={Madrid}, country={Spain}}
+\affiliation[a3]{organization={EY Advisory S.p.A.}, addressline={Via Meravigli 14}, postcode={20123}, city={Milan}, country={Italy}}
+\affiliation[a4]{organization={Università Cattolica del Sacro Cuore}, addressline={Largo Agostino Gemelli 1}, postcode={20123}, city={Milan}, country={Italy}}
+
+\begin{abstract}
+Designing incentive schemes usually requires knowledge about other agents' preferences and beliefs. However, this knowledge is rarely available in practice and only structured guesses can be made about how other agents behave. Screening programmes are a clear application of this scenario. In them, a policymaker wants citizens to participate in early detection to reduce the health and economic burden of a disease. Yet, many citizens do not participate for a number of reasons that overall point to a misalignment between their preferences and beliefs and those of the policymaker. To address this, we use adversarial risk analysis to design incentive schemes from the policymaker perspective. Agents are modelled through random utilities and probabilities instead of assuming common knowledge, which allows forecasting how they make decisions. We illustrate the methodology with colorectal cancer screening on Spanish health records, for which we develop two schemes. In the first, the policymaker pays citizens directly while, in the second, a service provider runs the programme and the policymaker must also forecast the provider's decisions. Finally, we assess which uncertainties are worth reducing and how robust each scheme is to the other agents' risk attitudes and beliefs.
+\end{abstract}
+
+\begin{keyword}
+OR in health services \sep Adversarial risk analysis \sep Incentive design \sep Decision analysis \sep Colorectal cancer screening
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}\label{intro}
+ 
+Colorectal cancer (CRC) is the third most common type of cancer worldwide, making up for about $10$\% of all cancer cases \citep{WHO} and accounting for approximately $12$\% of all cancer-associated deaths. In $2020$, there were $1.9$ million new cases and $930,000$ associated deaths worldwide \citep{morgan2023global}. In the EU alone, its estimated annual costs in $2015$ were approximately $19$B€ \citep{henderson2021economic}. Importantly, the societal costs associated with late-stage detection have proved higher than those related to early-stage detection \citep{mar2017cost}.
+
+Despite this, only a relatively small percentage of invited susceptible EU citizens participate in screening programs, which mostly use age-based, one-size-fits-all strategies based on faecal testing, a cheap and comfortable device but of limited accuracy. If test results are positive, a colonoscopy is recommended, which is highly accurate but expensive, uncomfortable, and carries the risk of serious complications. Even when screening is in their best interests, many citizens do not participate, for reasons including lack of information, inappropriate communication, aversion to the screening methods, or risk misestimation \citep{KASTRINOS}. Hence, there is a need for: i) accurate, non-invasive, cost-effective screening tests based on novel technologies; ii) raising further awareness about CRC and the relevance of its early detection; iii) introducing personalized screening approaches covering genetic and socioeconomic factors, as well as environmental stressors, potentially leading to different disease onsets; and iv) designing policies to increase participation in screening programmes, the subject of this paper.
+
+The core idea of incentive schemes is that increased participation can lead to earlier detection of CRC cases, thus increasing disease survival rates and quality of life among CRC patients, compensating for the incentive costs. Literature on incentive design for CRC screening programs include the meta-analysis in \cite{facciorusso2021addition}, which evaluates the impact of incentives to increase adherence to CRC screening programs in the USA suggesting a slightly positive effect, even though the incentives used were low; and \cite{neuvonen2025optimizing}, which introduce a portfolio optimization scheme to design screening programs, including a yes/no decision concerning the introduction of a small (10€) incentive to promote participation. The approach we adopt is different, as we aim to design optimal incentives for a given screening protocol by explicitly modelling citizen behaviour under uncertainty, and then compare various incentive mechanisms.
+
+Many public policies use such incentives, and their implementation shows that they must be designed with care. On the one hand, too large incentives can strain public budgets, as it is the case, for example, of Spain's early subsidies to solar energy, which had to be abruptly cut back when their cost became unsustainable \citep{del2012support}. On the other hand, too small incentives hardly stimulate behaviour change; this might be the case with the 5€ incentives for CRC screening suggested in \cite{facciorusso2021addition}.
+
+The problem we therefore face is determining optimal financial incentives from the point of view of a policymaker (PM) taking into account the uncertain behaviour of citizens (C). Additionally, in some of the schemes analyzed, there will be a private third party, a designated service provider (SP), managing and implementing screening and incentive campaigns on behalf of the PM, which will in turn limit itself to valuing the outcomes of the program. In broad terms, the problem of designing policies can be understood as a game and, more specifically, as a principal-agent problem \citep{smith1997principal} where the PM is the principal and the citizens are viewed as agents. For reasons outlined in \cite{rios2009adversarial} and \cite{banks2015adversarial}, rather than adopting standard game-theoretic approaches typical of this domain, relying on Nash equilibria and related refinements, we shall pursue a decision analytic approach based on adversarial risk analysis (ARA). This is a methodology to support a decision maker under uncertainty in the presence of agents with different goals, which does not require their preferences and beliefs to be common knowledge \citep{raiffa2007negotiation,hausken2024fifty}. In such a situation, the PM would model the uncertain behaviour of the citizens to forecast their adherence and, accordingly, find incentives to improve it. To showcase the flexibility of the methodology, we illustrate it with a purely {\em public scheme} involving two agents, and a public-private scheme involving three agents based on {\em outcome-based payments}. Various works have studied payment contracts with health providers as principal-agent problems \citep{fuloria2001outcomes, jiang2012performance, adida2017bundled}, and colonoscopy screening as a sequential decision problem \citep{erenay2014optimizing}. However, these models assume that the distribution of what the principal does not know is common knowledge. ARA only requires the PM's beliefs about the other agents to solve a decision problem under uncertainty.
+
+Our contributions in this work are threefold. First, we formulate the design of incentives for screening participation as a principal-agent problem solved using ARA, in which the PM forecasts participation from a random model of the citizens' preferences and beliefs rather than assuming them known. Second, we extend it to an outcome-based contract with a service provider, a three-agent problem in which the PM forecasts the provider's campaign and whether it accepts the contract, and the provider forecasts the citizens' responses; we also show how to assess which of the PM's uncertainties are worth reducing first, and how robust the contract is to the provider's risk attitude and beliefs. Third, we apply both to Spanish screening with faecal immunochemical test (FIT), comparing age- and risk-based invitation, a common incentive, and a contract under which the provider can vary incentives across groups and support citizens who do not respond.
+
+For this analysis, we draw on the database presented in \ref{app:models} as well as on earlier models for CRC prediction \citep{corrales2024colorectal} and screening \citep{corrales2025decision} summarized in the same appendix. Code to reproduce the models is available at \url{https://github.com/DanielCorralesAlonso/optimized_crc_incentives_ara}. \ref{app:notation} lists the notation used throughout the text.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Incentives to increase screening participation} \label{sec:incentive_problem_definition}
+We first introduce the general problem setup, then define the theoretical framework for the public and the public-private schemes, respectively. Throughout, subscripts name the agent holding a belief or a preference; $\pi$ denotes an agent's forecast of another agent's decision; $U$, $P$ and $\Psi$ denote the random counterparts of $u$, $p$ and $\psi$ with which one agent models another; and bold symbols denote vectors over the target population. 
+
+%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Basic setup} \label{sec:basic_setup}
+A screening policy \emph{scr} assigns a screening test $scr(x)$ to each citizen with covariates $x$, with a positive test result being followed by a confirmatory colonoscopy, thereby defining the target population $\mathcal{T} = \{ i: scr(x_i) \neq \varnothing \}$ consisting of a set of $N_{\mathcal{T}}$ citizens invited to screening. Policies range from one-size-fits-all rules based on age, as in most European organised programmes, to personalised rules based on the risk  $p( c = 1 \mid x)$ of having cancer $(c = 1)$ given additional covariate information $x$,  such as that in \cite{corrales2024colorectal}. As a personalised policy example, \cite{corrales2025decision} propose to offer a stool-DNA test to citizens above a risk threshold and a FIT to those at intermediate risk, assigning these tests based on their capacity to reduce disease uncertainty relative to their cost and comfort.
+
+Here, as baseline policy, we adopt the standard age-based approach, offering FIT to every citizen in a target age band. We compare the baseline with a risk-based policy that offers FIT to the same number of citizens, but selected through the PM risk assessment, $p_{\emph{PM}}(c = 1 \mid x)$, rather than only based on age, thus taking into account more risk factors. Further, we distinguish between the risk assessments that different agents make based on the information available to them. As an example, while the screening policy is defined based on the PM risk assessment, citizen participation responds to their own assessment $p_C(c=1 \mid x)$ of that risk. This distinction matters because, as mentioned, non-participation is partly due to citizens underestimating their own CRC risk. The incentive problem is designed and structured through a multi-agent influence diagram (MAID) \citep{banks2015adversarial}, then parametrized and solved through maximum expected utility (MEU).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{A public scheme}\label{sec:public_scheme}
+Consider first a scheme consisting of the PM directly providing the target population $\mathcal{T}$ of identified citizens a financial incentive if they complete the screening episode, which occurs when they return a negative test or, after a positive one, undergo the confirmatory colonoscopy. The incentive could take the form of, e.g., a reduction in health insurance fees or taxes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Modeling the public scheme through a bi-agent influence diagram}
+
+The biagent influence diagram (BAID) in Figure \ref{fig:original_problem} captures the essence of the proposed incentive scheme.\footnote{Circles represent uncertainties, squares reflect decisions, and hexagons represent evaluations. Arcs pointing into decision nodes indicate that the corresponding decisions are made knowing the values of the parents. Arcs pointing to chance or value nodes indicate that the predecessor values influence the corresponding probabilities or utilities.} Green nodes correspond to the PM, yellow to C. Striped ones are common to both agents. Importantly, even if they are said to be common, each of the agents might have their own belief of their value, thus differentiating between, e.g., $p_{\emph{PM}}(c \mid x)$ and $p_{\emph{C}}(c \mid x)$.
+\begin{figure}[h!]
+    \centering
+    \resizebox{0.62\linewidth}{!}{%
+        \begin{tikzpicture}[x=1.3cm, y=1.5cm]
+            \useasboundingbox (-0.4, -1.3) rectangle (7.4, 2.0);
+            \node (ev)       at (0, 1)   [chance] {$X$};
+            \node (crc)      at (1, 1)   [chance] {CRC};
+            \node (res_scr)  at (2, 1)   [chance] {$\mathcal{R}$};
+            \node (compl)    at (3, 1)   [chance] {$K$};
+            \node (stage)    at (4, 1)   [chance] {$G$};
+            \node (death)    at (5, 1)   [chance] {$D$};
+            \node (util_cit) at (6, 1)   [utilityC] {$U_{\emph{C}}$};
+            \node (scr)      at (2, 0)   [decisionC] {$\mathcal{S}$};
+            \node (I)        at (1, -1)  [decisionPM] {$\mathcal{I}$};
+            \node (util_pm)  at (3.5, -1)  [utilityPM] {$U_{\emph{PM}}$};
+            \node (theta)    at (5, -1)  [chance] {$\theta$};
+            \draw [arrow] (ev) -- (crc);
+            \draw [arrow] (crc) -- (res_scr);
+            \draw [arrow] (scr) -- (res_scr);
+            \draw [arrow] (res_scr) -- (compl);
+            \draw [arrow] (compl) -- (stage);
+            \draw [arrow, bend left=35] (crc) to (stage);
+            \draw [arrow] (stage) -- (death);
+            \draw [arrow] (theta) -- (stage);
+            \draw [arrow, dashed] (ev) -- (I);
+            \draw [arrow, dashed] (ev) -- (scr);
+            \draw [arrow, dashed] (I) -- (scr);
+            \draw [arrow, bend left=45] (ev) to (util_cit);
+            \draw [arrow, bend left=40] (res_scr) to (util_cit);
+            \draw [arrow, bend left=35] (compl) to (util_cit);
+            \draw [arrow, bend left=30] (stage) to (util_cit);
+            \draw [arrow, bend left=15] (death) to (util_cit);
+            \draw [arrow, bend right=7] (I) to (util_cit);
+            \draw [arrow, bend right=25] (ev) to (util_pm);
+            \draw [arrow, bend left=10] (res_scr) to (util_pm);
+            \draw [arrow, bend left=10] (compl) to (util_pm);
+            \draw [arrow, bend left=15] (stage) to (util_pm);
+            \draw [arrow, bend left=20] (death) to (util_pm);
+            \draw [arrow, bend right=15] (I) to (util_pm);
+            \draw [arrow, bend left=15] (theta) to (util_pm);
+        \end{tikzpicture}}
+    \caption{BAID for the single citizen public scheme.}
+    \label{fig:original_problem}
+\end{figure}
+
+The chance variables appearing in the graphical model are: the citizen risk factors $X$\footnote{In our case, for reasons described in \cite{corrales2024colorectal}, we include age, sex, socioeconomic status, sleep duration, physical activity, depression, smoking, anxiety, alcohol consumption, body-mass index, hypercholesterolemia, diabetes, and hypertension.}; the citizen CRC status, with values $c \in \{0,1\}$ (1 if citizen has CRC; 0, otherwise); the screening result $\mathcal{R} \in \{\varnothing, 0, 1\}$, taking values positive (1), negative (0) or null $(\varnothing)$, the latter arising when the citizen declines the invitation, with probabilities set by the test $scr$ assigned; the colonoscopy completion $K \in \{0, 1\}$ after a positive test result, with $k = 0$ whenever $r \neq 1$, and $k=1$ when the full screening episode is completed; the stage $G \in \{0, \text{I}, \text{II}, \text{III}, \text{IV}\}$, at which a cancer is diagnosed, which depends on whether it is detected by screening, with $G=0$ for no cancer; and the indicator $D \in \{0,1\}$ of death from CRC within five years, which depends on the stage $G$. The chance variable $\theta = (\boldsymbol{\phi}^{\text{scr}}, \boldsymbol{\phi}^{\text{cli}}, \boldsymbol{\tau})$ is characterized by a parameter that collects the uncertain stage distributions at diagnosis of cancers detected by screening $\boldsymbol{\phi}^{\text{scr}} = (\phi_g^{\text{scr}})_{g \in G}$, and clinically $\boldsymbol{\phi}^{\text{cli}} = (\phi_g^{\text{cli}})_{g\in G}$, together with the treatment costs $\boldsymbol{\tau} = (\tau_{g})_{g \in G}$, also by stage. These are assumed to be common to all citizens, as opposed to $c$, $r$, $k$, $g$, and $d$, which are achieved per citizen.  The decision nodes in the model are $\mathcal{S} \in \{0,1\}$, where 1 means that the citizen accepts the screening invitation and 0, otherwise; and the incentive $\mathcal{I}$ offered by the PM to C, paid when the screening episode is completed. Finally, the value nodes $U_{\emph{PM}}$ and $U_C$ correspond to the PM and C, respectively, and summarize how each agent assesses the entailed results.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Incentivising a single citizen}\label{sec:single_patient}
+Let us first show how the PM sets the incentive for a single citizen through ARA, which is the simplest case of the population incentive schemes that follow. Figure~\ref{fig:both_problems} separates the problems that both agents face.
+
+\begin{figure*}[h!]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{%
+        \begin{tikzpicture}[x=1.3cm, y=1.3cm]
+            \useasboundingbox (-0.4, -1.3) rectangle (6.4, 2.0);
+            \node (ev)       at (0, 1)   [chance] {$X$};
+            \node (crc)      at (1, 1)   [chance] {CRC};
+            \node (res_scr)  at (2, 1)   [chance] {$\mathcal{R}$};
+            \node (compl)    at (3, 1)   [chance] {$K$};
+            \node (stage)    at (4, 1)   [chance] {$G$};
+            \node (death)    at (5, 1)   [chance] {$D$};
+            \node (scr)      at (2, 0)   [chanceA] {$\mathcal{S}$};
+            \node (I)        at (1, -1)  [decisionPM] {$\mathcal{I}$};
+            \node (util_pm)  at (3.5, -1)  [utilityPM] {$U_{\emph{PM}}$};
+            \node (theta)    at (5, -1)  [chance] {$\theta$};
+            \draw [arrow] (ev) -- (crc);
+            \draw [arrow] (crc) -- (res_scr);
+            \draw [arrow] (scr) -- (res_scr);
+            \draw [arrow] (res_scr) -- (compl);
+            \draw [arrow] (compl) -- (stage);
+            \draw [arrow, bend left=35] (crc) to (stage);
+            \draw [arrow] (stage) -- (death);
+            \draw [arrow] (theta) -- (stage);
+            \draw [arrow, dashed] (ev) -- (I);
+            \draw [arrow] (ev) -- (scr);
+            \draw [arrow] (I) -- (scr);
+            \draw [arrow, bend right=25] (ev) to (util_pm);
+            \draw [arrow, bend left=10] (res_scr) to (util_pm);
+            \draw [arrow, bend left=10] (compl) to (util_pm);
+            \draw [arrow, bend left=15] (stage) to (util_pm);
+            \draw [arrow, bend left=20] (death) to (util_pm);
+            \draw [arrow, bend right=15] (I) to (util_pm);
+            \draw [arrow, bend left=15] (theta) to (util_pm);
+        \end{tikzpicture}}
+        \caption{PM's incentive problem}
+        \label{fig:PM_problem}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \resizebox{\linewidth}{!}{%
+        \begin{tikzpicture}[x=1.3cm, y=1.3cm]
+            \useasboundingbox (-0.4, -1.3) rectangle (6.4, 2.0);
+            \node (ev)       at (0, 1)   [chance] {$X$};
+            \node (crc)      at (1, 1)   [chance] {CRC};
+            \node (res_scr)  at (2, 1)   [chance] {$\mathcal{R}$};
+            \node (compl)    at (3, 1)   [chance] {$K$};
+            \node (stage)    at (4, 1)   [chance] {$G$};
+            \node (death)    at (5, 1)   [chance] {$D$};
+            \node (util_cit) at (6, 1)   [utilityC] {$U_{\emph{C}}$};
+            \node (scr)      at (2, 0)   [decisionC] {$\mathcal{S}$};
+            \node (I)        at (1, -1)  [chanceD] {$\mathcal{I}$};
+            \node (theta)    at (5, -1)  [chance] {$\theta$};
+            \draw [arrow] (ev) -- (crc);
+            \draw [arrow] (crc) -- (res_scr);
+            \draw [arrow] (scr) -- (res_scr);
+            \draw [arrow] (res_scr) -- (compl);
+            \draw [arrow] (compl) -- (stage);
+            \draw [arrow, bend left=35] (crc) to (stage);
+            \draw [arrow] (stage) -- (death);
+            \draw [arrow] (theta) -- (stage);
+            \draw [arrow] (ev) -- (I);
+            \draw [arrow, dashed] (ev) -- (scr);
+            \draw [arrow, dashed] (I) -- (scr);
+            \draw [arrow, bend left=45] (ev) to (util_cit);
+            \draw [arrow, bend left=40] (res_scr) to (util_cit);
+            \draw [arrow, bend left=35] (compl) to (util_cit);
+            \draw [arrow, bend left=30] (stage) to (util_cit);
+            \draw [arrow, bend left=15] (death) to (util_cit);
+            \draw [arrow, bend right=7] (I) to (util_cit);
+        \end{tikzpicture}}
+        \caption{C's incentive problem}
+        \label{fig:citizen_problem}
+    \end{subfigure}
+    \caption{PM and C problems in the single citizen public scheme.}
+    \label{fig:both_problems}
+\end{figure*}
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subparagraph{PM problem.} The PM solves the decision analysis in Figure \ref{fig:PM_problem} by forecasting C's screening decision $\pi_{\emph{PM}}(s \mid \mathcal{I}, x)$; building probability models for outcomes, $p_{\emph{PM}}(c,r,k,g,d,\theta \mid s, x)$; and characterizing a utility function $u_{\emph{PM}}(r,k,g,d,\mathcal{I},x, \theta)$. Given these, the PM's optimal incentive $\mathcal{I}^*(x)$ for a citizen C with risk factors $x$ is obtained as a solution to the MEU problem $\mathcal{I}^* (x)  =  \arg \max_{\mathcal{I}} \psi_{\emph{PM}}(\mathcal{I} \mid x)$, where the expected utility function is given by
+\begin{align} \label{eq:max_util_PM}
+  \psi_{\emph{PM}}(\mathcal{I} \mid x) &= \mathbb{E}_{\pi_{\emph{PM}}(s \mid \mathcal{I}, x)\, p_{\emph{PM}}(c,r,k,g,d,\theta \mid s, x)} \big[u_{\emph{PM}}(r,k,g,d,\mathcal{I},x, \theta)\big],
+\end{align}
+with the joint distribution decomposed as
+\begin{align} \label{eq:joint_dist}
+    p_{\emph{PM}}(c,r,k,g,d,\theta \mid s, x) &= p_{\emph{PM}}(c \mid x)\, p_{\emph{PM}}(r \mid c,s)\, p_{\emph{PM}}(k \mid r) p_{\emph{PM}}(g \mid c,k,\theta)\, p_{\emph{PM}}(d \mid g)\, p_{\emph{PM}}(\theta),
+\end{align}
+and possibly subject to constraints such as a maximum budget or a cap on the incentive to individuals. 
+
+Except for $\pi_{\emph{PM}}(s \mid \mathcal{I}, x)$, the ingredients in \eqref{eq:max_util_PM} are standard in decision analysis terms \citep{french}, like the utility $u_{\emph{PM}}$; have been previously characterised, like $p_{\emph{PM}}(c \mid x)$ and $p_{\emph{PM}}(r \mid c,s)$ in \cite{corrales2024colorectal, corrales2025decision}; or will be described in the modelling sections, mainly $p_{\emph{PM}}(k \mid r)$, $p_{\emph{PM}}(g \mid c,k,\theta)$, $p_{\emph{PM}}(d \mid g)$ and $p_{\emph{PM}}(\theta)$ in Section~\ref{sec:common_framework}. Only the remaining distribution $\pi_{\emph{PM}}(s \mid \mathcal{I}, x)$ entails strategic thinking aspects as it involves modelling C's problem from the perspective of the PM, which we now address.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subparagraph{Citizen problem.} To assess such distribution, consider C's problem of deciding whether to get screened for a given $\mathcal{I}$ and $x$, modelled graphically in Figure \ref{fig:citizen_problem}. Since the PM does not fully know C's beliefs $p_C$ and preferences $u_C$, our solution models the PM's uncertainty about the utility function and probability distributions through a random utility $U_C$ and a random distribution $P_C$ \citep{rios2009adversarial}, with $(U_C, P_C) \sim F_C$. %We call a draw from $F_C$ a citizen \emph{type} $t$ \citep{assaf2020bayesian}.
+This uncertainty modelling induces a distribution over a citizen expected utility, defined through 
+\begin{align}\label{eq:randexp}
+    \Psi_C (s \mid \mathcal{I} , x) = \mathbb{E}_{P_{\emph{C}}(c,r,k,g,d,\theta \mid s, x)} \big[U_C(r,k,g,d,\mathcal{I},x) \big].
+\end{align}
+The PM then estimates the required probabilities through
+\begin{align}\label{eq:probPM}
+    \pi_{\emph{PM}}(s \mid \mathcal{I}, x) = \mathbb{P}_{F_C}\big[\arg \max_{s' \in \{0,1\}} \Psi_C (s' \mid \mathcal{I} , x) = s\big].
+\end{align}
+This forecast is estimated using Monte Carlo by drawing $N_C$ samples from $F_C$, solving the corresponding citizen problem with each of the samples, and taking the share of draws in which $s$ is optimal as $\pi_{\emph{PM}}(s \mid \mathcal{I}, x)$, as \ref{app:simulation_public_forecast} summarises.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Incentivising the entire population}\label{sec:incent}
+
+Most currently active public programmes are designed so that the incentive is common for all citizens within the target population, mainly for ethical and problem simplification reasons \citep{facciorusso2021addition}. To model this scenario, let the $N_{\mathcal{T}}$ citizens of the target population $\mathcal{T}$ have covariates $\mathbf{x} = (x_i)_{i=1}^{N_\mathcal{T}}$, and designate with $\mathbf{s}, \mathbf{c}, \mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}$ the corresponding vectors of decisions, CRC statuses, results, completions, stages, and CRC deaths. The graphical model of this problem is represented in Figure \ref{fig:common_incentive_problem}. 
+
+\begin{figure}[h!]
+    \centering
+    \resizebox{0.55\linewidth}{!}{%
+    \begin{tikzpicture}[x=1.3cm, y=1.3cm]
+        \useasboundingbox (-0.5, -1.5) rectangle (6.5, 2.1);
+        \node (ev)       at (0, 1)   [chance] {$X$};
+        \node (crc)      at (1, 1)   [chance] {CRC};
+        \node (res_scr)  at (2, 1)   [chance] {$\mathcal{R}$};
+        \node (compl)    at (3, 1)   [chance] {$K$};
+        \node (stage)    at (4, 1)   [chance] {$G$};
+        \node (death)    at (5, 1)   [chance] {$D$};
+        \node (util_cit) at (6, 1)   [utilityC] {$U_{\emph{C}}$};
+        \node (scr)      at (2, 0)   [decisionC] {$\mathcal{S}$};
+        \node (I)        at (1, -1)  [decisionPM] {$\mathcal{I}$};
+        \node (util_pm)  at (3.5, -1)  [utilityPM] {$U_{\emph{PM}}$};
+        \node (theta)    at (5, -1)  [chance] {$\theta$};
+        \begin{scope}[on background layer]
+            \node [draw, thick, rectangle, rounded corners, dashed,
+                   fit=(ev) (crc) (util_cit) (scr),
+                   inner sep=0.15cm,
+                   label={[anchor=south east, inner sep=3pt]south east:$N_{\mathcal{T}}$}] (plate) {};
+        \end{scope}
+        \draw [arrow] (ev) -- (crc);
+        \draw [arrow, dashed] (ev) -- (scr);
+        \draw [arrow] (crc) -- (res_scr);
+        \draw [arrow] (scr) -- (res_scr);
+        \draw [arrow] (res_scr) -- (compl);
+        \draw [arrow] (compl) -- (stage);
+        \draw [arrow, bend left=35] (crc) to (stage);
+        \draw [arrow] (stage) -- (death);
+        \draw [arrow, bend left=45] (ev) to (util_cit);
+        \draw [arrow, bend left=40] (res_scr) to (util_cit);
+        \draw [arrow, bend left=35] (compl) to (util_cit);
+        \draw [arrow, bend left=30] (stage) to (util_cit);
+        \draw [arrow, bend left=15] (death) to (util_cit);
+        \draw [arrow, bend right=25] (ev) to (util_pm);
+        \draw [arrow, bend left=10] (res_scr) to (util_pm);
+        \draw [arrow, bend left=10] (compl) to (util_pm);
+        \draw [arrow, bend left=20] (stage) to (util_pm);
+        \draw [arrow, bend left=15] (death) to (util_pm);
+        \draw [arrow, dashed] (I) -- (scr);
+        \draw [arrow] (theta) -- (stage);
+        \draw [arrow, bend right=7] (I) to (util_cit);
+        \draw [arrow, bend right=15] (I) to (util_pm);
+        \draw [arrow, bend left=15] (theta) to (util_pm);
+    \end{tikzpicture}}
+    \caption{Incentivising the entire population with a common incentive.}
+    \label{fig:common_incentive_problem}
+\end{figure}
+To find the optimal common incentive, the PM now seeks $\mathcal{I}^{*} = \arg \max_{\mathcal{I}} \psi_{\emph{PM}}(\mathcal{I} \mid \mathcal{T})$, where
+\begin{align}\label{eq:expected_util_population}
+ \psi_{\emph{PM}}(\mathcal{I} \mid \mathcal{T})
+  &= \int p_{\emph{PM}}(\theta) \sum_{\mathbf{s}, \mathbf{r}, \mathbf{k}, \mathbf{c}, \mathbf{g}, \mathbf{d}}
+     u_{\emph{PM}}\big( \mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}, \mathcal{I}, \mathbf{x}, \theta \big) \notag \\
+  &\qquad \times \prod_{i=1}^{N_{\mathcal{T}}} \Big[\pi_{\emph{PM}}(s_i\mid\mathcal{I}, x_i) \times p_{\emph{PM}}(c_i, r_i, k_i, g_i, d_i \mid s_i, x_i, \theta)\Big]\, d\theta.
+\end{align}
+Note that $\theta$ lies outside the product because it a variable shared equally by all of the citizens, as it represents exogenous uncertainty over cancer stage and treatment costs. For a general utility $u_{\emph{PM}}$, the MEU problem is solved by simulation. First, a value $\theta \sim p_{\emph{PM}}(\theta)$ is drawn. Then, replicates of the entire population outcome are then drawn given it, with $c_i \sim p_{\emph{PM}}(c \mid x_i)$, $s_i \sim \pi_{\emph{PM}}(s \mid \mathcal{I}, x_i)$, $r_i \sim p(r \mid c_i, s_i)$, $k_i \sim p(k \mid r_i)$, $g_i \sim p(g \mid c_i, k_i, \theta)$ and $d_i \sim p(d \mid g_i)$ for each citizen. Finally, the utility $u_{\emph{PM}}$ is evaluated once per replicate and averaged over replicates and draws of $\theta$. Simulation details are described in detail in \ref{app:simulation_public}.
+
+ 
+%%%%%%%%%%%%%
+\subsection{Outcome based payments}\label{sec:OBP}
+Governments frequently partner with private providers to deliver public services, seeking the flexibility, capacity and expertise they might lack, and sharing with the provider the risk of the service falling short \citep{roehrich2014public}. As an example, the public-private scheme considered here is designated \emph{outcome-based payments (OBP)}, described in detail in \cite{vlaanderen2019design} and \cite{fox2021evaluating}. Payment in this financial model is tied to the outcomes achieved rather than to the mere delivery of a service.\footnote{Other public-private partnerships may be considered, such as \emph{social impact bond}, in which a risk neutral investor puts the money upfront before any outcomes are observed, as we  later illustrate.} One example in the healthcare sector is the {\em Best Practice Tariffs} model of the English National Health Service \citep{kristensen2016optimal}.
+
+In public-private schemes, besides the agents PM and C, there is, at least, a third actor, a service provider (SP) which delivers screening on behalf of the PM.\footnote{Here, only one SP is considered, but the case is extendable to several SP's bidding for the same contract. This case is shown in our sensitivity analysis. See \ref{app:bidders} for technical details.} Delegation is attractive because the SP can do what a centrally run program typically cannot, such as varying incentives across population groups, contacting non-responders personally, and helping them take and return the test. That same capacity is, however, effort that the PM cannot observe directly, so the PM pays just for observable outcomes. These include the screening coverage the SP reaches and the number of follow-up colonoscopies it completes.\footnote{An independent auditor verifies the reported outcomes, but it is passive in terms of the incentive design, so we leave it outside the proposed model.}
+
+OBPs may adopt numerous parametric forms. To fix the discussion, consider one comprising a payment for the care delivered and two further payments conditional on what the campaign achieves. The SP receives from the PM the aggregation of
+\begin{itemize}
+    \item A {\em base payment}, consisting of a reimbursement, at the PM's unit prices, of the care delivered. This includes the tests implemented and the confirmatory colonoscopies performed.
+    \item A {\em coverage payment}, set as an amount of up to $z_4$ € per screened citizen, earned as coverage rises from a lower threshold $z_2$ to an upper threshold $z_1$. Nothing is earned when less than a fraction $z_2$ of the target population is screened, the full amount is earned at or above $z_1$, and a proportional share is earned in between.
+    \item A {\em completion payment}, consisting of an additional payment of $z_3$ € per follow-up colonoscopy completed after a positive screening test.
+\end{itemize}
+Let us write $\mathcal{O}$ for the audited screening record of the campaign, from which follow the cost $BP(\mathcal{O})$ of the care delivered, the fraction $q(\mathcal{O})$ of the target population who return the test, and the number $n(\mathcal{O})$ of follow-up colonoscopies completed. The contract then pays
+\begin{align}\label{eq:obp}
+  obp(\mathcal{O}, z) &= BP(\mathcal{O}) + z_4 \cdot N_{\mathcal{T}} \cdot \omega\big(q(\mathcal{O}), z_1, z_2\big) + z_3 \cdot n(\mathcal{O}),
+\end{align}
+where the share of the payment earned at coverage $q$ is
+\begin{align}\label{eq:omega}
+  \omega(q, z_1, z_2) = \frac{q - z_2}{z_1 - z_2} \ \ \text{for } z_2 < q < z_1, \qquad \omega = 0 \ \ \text{for } q \leq z_2, \qquad \omega = 1 \ \ \text{for } q \geq z_1,
+\end{align}
+and $z = (z_1, z_2, z_3, z_4)$ lies in $Z = \{ z : 0 \leq z_2 < z_1 \leq 1,\ z_3 \geq 0,\ z_4 \geq 0 \}$. 
+
+The three payments focus on three distinct events: test delivered, population covered, and follow-up colonoscopy completed. The base payment reimburses the care delivered, but neither the invitations nor the incentives nor any other effort of the SP is reimbursed. These are financed from the outcome and completion payments, which is what conforms the outcome-based contract. Coverage is measured against the whole target population rather than against those approached, so a threshold cannot be met by approaching fewer citizens. All payments are non-negative and rely on the audited record of coverage and colonoscopies performed. The SP might decline the contract when running the campaign is more costly than not doing it. Note that this outcome-based payment has the shape of the \emph{Quality and Outcomes Framework} \citep{campbell2009effects}, which pays a price per point earned between two achievement thresholds.
+
+
+%%%%%%%%%%%%%%%%%
+\subsubsection{Modelling OBPs through a multi-agent influence diagram}
+The proposed OBP scheme adopts the MAID structure in Figure~\ref{fig:multiagent_obp}. Blue nodes refer to the SP, with green and yellow denoting PM and C, respectively, as before. Citizen nodes are those in Figure~\ref{fig:common_incentive_problem}. The double circle $\mathcal{O}$ is a deterministic node.
+\begin{figure}[h!]
+    \centering
+    \resizebox{0.78\linewidth}{!}{%
+    \begin{tikzpicture}[x=1.35cm, y=1.25cm]
+        \useasboundingbox (-0.8, -2.4) rectangle (8.7, 3.7);
+        \node (ev)       at (0, 0.3)     [chance]     {$X$};
+        \node (A)        at (1.4, 1.6)   [decisionSP] {$\mathcal{A}$};
+        \node (scr)      at (2.7, 1.6)   [decisionC]  {$\mathcal{S}$};
+        \node (crc)      at (1.4, 0.3)   [chance]     {CRC};
+        \node (res_scr)  at (2.7, 0.3)   [chance]     {$\mathcal{R}$};
+        \node (compl)    at (4.0, 0.3)   [chance]     {$K$};
+        \node (stage)    at (5.3, 0.3)   [chance]     {$G$};
+        \node (death)    at (6.6, 0.3)   [chance]     {$D$};
+        \node (util_cit) at (7.9, 1.4)   [utilityC]   {$U_{\emph{C}}$};
+        \node (xi)       at (4.0, 2.7)  [chance]     {$\Xi$};
+        \node (theta)    at (7.9, -1)    [chance]     {$\theta$};
+        \node (detected) at (4.0, -1)    [determ]     {$\mathcal{O}$};
+        \node (OBP)      at (0, -1.5)    [decisionPM] {$z$};
+        \node (util_sp)  at (1.4, -1.5)  [utilitySP]  {$U_{\emph{SP}}$};
+        \node (util_pm)  at (6.6, -1.5)  [utilityPM]  {$U_{\emph{PM}}$};
+        \begin{scope}[on background layer]
+            \node [draw, thick, rectangle, rounded corners, dashed,
+                   fit=(ev) (A) (scr) (crc) (util_cit),
+                   inner sep=0.22cm,
+                   label={[anchor=south east, inner sep=4pt]south east:$N_{\mathcal{T}}$}] (plate) {};
+        \end{scope}
+        \draw [arrow] (ev) -- (crc);
+        \draw [arrow] (crc) -- (res_scr);
+        \draw [arrow] (scr) -- (res_scr);
+        \draw [arrow] (res_scr) -- (compl);
+        \draw [arrow] (compl) -- (stage);
+        \draw [arrow, bend left=30] (crc) to (stage);
+        \draw [arrow] (stage) -- (death);
+        \draw [arrow] (theta) -- (stage);
+        \draw [arrow] (A) -- (compl);
+        \draw [arrow, dashed] (ev) -- (A);
+        \draw [arrow, dashed] (ev) -- (scr);
+        \draw [arrow, dashed] (A) -- (scr);
+        \draw [arrow, dashed] (OBP) -- (A);
+        \draw [arrow, dashed] (xi) -- (scr);
+        \draw [arrow, bend left=15] (xi) to (util_cit);
+        \draw [arrow] (crc) -- (detected);
+        \draw [arrow] (scr) -- (detected);
+        \draw [arrow] (res_scr) -- (detected);
+        \draw [arrow] (compl) -- (detected);
+        \draw [arrow, bend left=12] (death) to (util_cit);
+        \draw [arrow, bend left=15] (stage) to (util_cit);
+        \draw [arrow, bend left=18] (compl) to (util_cit);
+        \draw [arrow, bend left=22] (res_scr) to (util_cit);
+        \draw [arrow, bend left=22] (A) to (util_cit);
+        \draw [arrow, bend left=60] (ev) to (util_cit);
+        \draw [arrow, bend left=40] (A) to (util_sp);
+        \draw [arrow, bend right=8] (scr) to (util_sp);
+        \draw [arrow, bend left=20] (res_scr) to (util_sp);
+        \draw [arrow, bend left=12] (compl) to (util_sp);
+        \draw [arrow, bend left=10] (detected) to (util_sp);
+        \draw [arrow, bend left=8]  (OBP) to (util_sp);
+        \draw [arrow, bend right=25] (OBP) to (util_pm);
+        \draw [arrow, bend right=20] (ev) to (util_pm);
+        \draw [arrow, bend left=8]  (res_scr) to (util_pm);
+        \draw [arrow, bend left=8]  (compl) to (util_pm);
+        \draw [arrow, bend left=8]  (stage) to (util_pm);
+        \draw [arrow, bend left=8]  (death) to (util_pm);
+        \draw [arrow, bend left=10] (detected) to (util_pm);
+        \draw [arrow, bend left=10] (theta) to (util_pm);
+    \end{tikzpicture}}
+    \caption{MAID for OBP scheme. Dashed plate replicates citizen subproblem over $N_{\mathcal{T}}$ target population citizens.}
+    \label{fig:multiagent_obp}
+\end{figure}
+The pipeline is portrayed as follows. Every citizen in $\mathcal{T}$ receives the programme's standard invitation, since organized programs must invite the whole eligible population. On top of it, the SP can use four operational instruments to appeal the citizens, summarized through its decision node $\mathcal{A}$:
+\begin{itemize}
+  \item an \emph{incentive} $\mathcal{I} \geq 0$, paid to the citizen when the screening episode is completed, possibly differing across citizens based on their assessed CRC risk;
+  \item \emph{navigation support}, $\ell^{N} \in \{0,1\}$, a personal contact with a citizen who has not responded, explaining their risk and purpose of the test. It makes citizens who missed the invitation aware of it and corrects the possible under-perception of their own risk;
+  \item \emph{access support}, $\ell^{A} \in \{0,1\}$, practical help for a citizen who has not responded to obtain and return the test, such as a nearby pick-up point or home collection. It acts on what participation costs the citizen, lowering the test burden;
+  \item \emph{follow-up navigation}, $\ell^{F} \in \{0,1\}$, decided beforehand for the whole campaign, involves making a personal contact with the citizens who tested positive and did not book the confirmatory colonoscopy. It acts on completion rather than on participation.
+\end{itemize}
+Navigation and access support, $\ell = (\ell^{N}, \ell^{A})$, are offered per citizen, whereas follow-up navigation $\ell^F$ is decided once for the whole campaign, for simplification. The offer made to a citizen is represented by $a = (\mathcal{I}, \ell)$, so that $a \in \mathcal{A} = \mathbb{R}_{+} \times \{0,1\}^{2}$. As the SP does not know each citizen's preferences and beliefs, the offer can depend only on their covariates, $a_i = a(x_i)$. The \emph{campaign} $\mathbf{a}$ is the offered rule over the entire target population together with $\ell^F$, fixed before invitations are sent. How strongly navigation and access support act on the citizens is represented  through node $\Xi$, with values $\xi = (b, \chi)$, including the share $b$ of the test burden mitigated through access support and the share $\chi$ of risk under-perception corrected through navigation. It is common to all citizens and uncertain for both the SP and the PM when they act. Citizens, in contrast, decide after the support has acted on them, hence the informational arc from $\Xi$ to $\mathcal{S}$.
+
+Navigation and access support are offered only to citizens who do not respond to the invitation, who then decide again with the same incentive for simplification. We write $\mathcal{T}_0 \subseteq \mathcal{T}$ for the set of these non-responders, and $s_i$ for the $i$-th citizen final decision.\footnote{For simplication, assume that support is set by the SP prior to observing C's decisions. This is against setting support based on the observation of C's decision to accept or decline the first invitation.} The PM observes neither $\mathbf{a}$ nor who was supported, only the record $\mathcal{O}$. Decision-making hence proceeds as follows:
+\begin{itemize}
+    \item The PM designs the OBP scheme, i.e. fixing $z$, by modelling how the SP will run the campaign and how citizens will respond to it.
+
+    \item The SP, observing $z$, fixes its campaign, modelling how citizens will react to it.
+
+    \item Citizens decide whether to participate upon receiving the invitation. Those who do not respond receive navigation or access support and decide again; those who accept return the test, and a positive result calls for a confirmatory colonoscopy. However, some positive citizens do not complete it and thus follow-up navigation targets them. The incentive is paid only when the entire screening episode is completed.
+
+    \item Outcomes are audited through $\mathcal{O}$ and the PM pays the SP according to $obp(\mathcal{O}, z)$.
+
+\end{itemize}
+The record node $\mathcal{O}$ collects the number of citizens screened, positive screening results, follow-up colonoscopies completed, CRC cases confirmed after colonoscopy, and cost of the care delivered. From them, payment \eqref{eq:obp} follows.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Solution approach}\label{sec:OBP_inc}
+As in the public scheme, the PM needs to model the other agents' problems to  determine its optimal contract. 
+\subparagraph{Citizen problem.}
+Similar to that in Section~\ref{sec:single_patient}, with the offer now made by the SP, which must forecast C's response. It holds its own random model $F_C^{SP}$ of C, which need not coincide with the PM's $F_C^{PM}$. Given the random effects $\xi = (b, \chi)$ of access support and navigation,  for a citizen with covariates $x$ offered $a = (\mathcal{I}, \ell)$ the PM solves a random MEU problem with function
+\begin{align} \label{eq:psi_C}
+    \Psi_C(s \mid a, x, \xi) = \mathbb{E}_{P_C(c, r, k, g, d, \theta \mid s, a, x, \xi)} \big[ U_C( r, k, g, d, a, x, \xi ) \big].
+\end{align}
+As in the public scheme, the citizen is paid the incentive on completing the episode. Navigation corrects part of the citizen own risk underestimate, in $P_C(c \mid a, x, \xi)$, and access support lowers the burden of the test, in $U_C$.  The SP forecasts the citizen decision as the probability, over its model $F_C^{SP}$, that $s$ is their best choice,
+\begin{align} \label{eq:p_s}
+    \pi_{\emph{SP}}(s \mid a, x, \xi) = \mathbb{P}_{F_C^{SP}}\!\left[
+    \arg\max_{s'} \Psi_C(s' \mid a, x, \xi) = s \right].
+\end{align}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subparagraph{SP problem.}
+Observing contract $z$, the SP chooses a campaign $\mathbf{a} \in \mathcal{A}$. \footnote{Including the possibility of declining the contract.} It evaluates its profit under a utility $u_{\emph{SP}}$ and, as $\xi$ is common to all citizens, integrates over it outside the product over citizens, so its objective is
+\begin{align}\label{eq:sp_util}
+  \psi_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T})
+  &= \mathbb{E}_{p_{\emph{SP}}(\xi)\, \pi_{\emph{SP}}(\mathbf{s} \mid \mathbf{a}, \mathbf{x}, \xi)\, p_{\emph{SP}}(\mathbf{c}, \mathbf{r}, \mathbf{k} \mid \mathbf{s}, \mathbf{a}, \mathbf{x})}
+     \big[ u_{\emph{SP}}( \mathbf{a}, \mathbf{s}, \mathbf{r}, \mathbf{k}, \mathcal{O}, z ) \big],
+\end{align}
+with $\pi_{\emph{SP}}(\mathbf{s} \mid \mathbf{a}, \mathbf{x}, \xi) = \prod_{i = 1}^{N_{\mathcal{T}}} \pi_{\emph{SP}}(s_i \mid a_i, x_i, \xi)$, and joint distribution decomposed through
+\begin{align*}
+  & p_{\emph{SP}}(\mathbf{c}, \mathbf{r}, \mathbf{k} \mid \mathbf{s}, \mathbf{a}, \mathbf{x}) = \prod_{i = 1}^{N_{\mathcal{T}}} \, p_{\emph{SP}}(c_i \mid x_i)\, p_{\emph{SP}}(r_i \mid c_i, s_i)\, p_{\emph{SP}}(k_i \mid r_i, \ell^F).
+\end{align*}
+
+Note that $\mathcal{O}$ is fully determined by $(\mathbf{c}, \mathbf{r}, \mathbf{k}, \mathbf{x})$, $p_{\emph{SP}}(\xi)$ models the SP beliefs about the effects of navigation and access support, and the citizens' decisions $\mathbf{s}$ include who does not respond to the invitation, $\mathcal{T}_0$, which sets who receives support. The contract pays on counts, so neither $\theta$ nor the stage and survival of citizens enter the SP problem, which adopts the MEU campaign
+\begin{align}\label{eq:sp_argmax}
+  \mathbf{a}^{*} = \arg\max_{\mathbf{a} \in \mathcal{A}}
+    \psi_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T}).
+\end{align}
+The PM does not know the SP preferences and beliefs, so it models them through a random $(U_{\emph{SP}}, P_{\emph{SP}}) \sim F_{\emph{SP}}$, a second ARA step, where $U_{\emph{SP}}$ models the PM uncertainty about SP preferences, and $P_{\emph{SP}}$ its beliefs. The SP objective is then a random expected utility function $\Psi_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T})$
+and its maximiser a random optimal campaign,
+\begin{align}
+  \mathbf{A}^{*}(z) = \arg\max_{\mathbf{a} \in \mathcal{A}}
+    \Psi_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T}),
+\end{align}
+assumed to be unique almost surely. The PM forecast is its distribution,
+\begin{align} \label{eq:sp_forecast}
+    \pi_{\emph{PM}}(\mathcal{C} \mid z, \mathcal{T})
+    = \mathbb{P}_{F_{\emph{SP}}}\big[\, \mathbf{A}^{*}(z) \in \mathcal{C} \,\big],
+    \qquad \mathcal{C} \subseteq \mathcal{A},
+\end{align}
+which reduces to $\pi_{\emph{PM}}(\mathbf{a} \mid z, \mathcal{T}) = \mathbb{P}_{F_{\emph{SP}}}[\mathbf{A}^{*}(z) = \mathbf{a}]$ when $\mathcal{A}$ is finite.
+
+
+\subparagraph{PM problem.}
+The PM needs to choose the OBP scheme, which amounts to selecting the parameters $z$ using its own expected utility function
+\begin{align}\label{eq:pm_util}
+    \psi_{\emph{PM}}(z \mid \mathcal{T}) &= \int p_{\emph{PM}}(\theta) \int p_{\emph{PM}}(\xi) \int_{\mathcal{A}} \pi_{\emph{PM}}(\mathrm{d}\mathbf{a} \mid z, \mathcal{T}) \sum_{\mathbf{s}, \mathbf{r}, \mathbf{k}, \mathbf{c}, \mathbf{g}, \mathbf{d}}
+     u_{\emph{PM}}( \mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}, \mathbf{x}, \theta, \mathcal{O}, z) \notag \\
+    & \qquad \times \prod_{i=1}^{N_{\mathcal{T}}} \Big[\pi_{\emph{PM}}(s_i \mid a_i, x_i, \xi) \times p_{\emph{PM}}(c_i, r_i, k_i, g_i, d_i \mid s_i, x_i, \theta, \ell^F)\Big]\, d\xi\, d\theta.
+\end{align}
+The integral over $\mathcal{A}$ averages over the campaigns the SP may run, weighted by the PM's forecast $\pi_{\emph{PM}}(\mathrm{d}\mathbf{a} \mid z, \mathcal{T})$. The forecast is written this way because it can give positive probability to a single campaign, such as declining the contract.\footnote{When $\mathcal{A}$ is finite, as in our computations, the integral is the sum $\sum_{\mathbf{a} \in \mathcal{A}} \pi_{\emph{PM}}(\mathbf{a} \mid z, \mathcal{T})\,(\cdot)$} The PM's utility values the health outcomes and bears the payment $obp(\mathcal{O}, z)$. Like $\theta$, the effects $\xi$ of navigation and access support are common to all citizens, so they are integrated outside the product over citizens. The campaign affects the PM through who accepts screening, $\pi_{\emph{PM}}(s_i \mid a_i, x_i, \xi)$, which coincides with the SP forecast only if both share the citizen model. The contract acts one step earlier, through the forecast of the SP campaign, since the PM selects only the terms under which the SP designs it. As in Section~\ref{sec:incent}, a general $u_{\emph{PM}}$ does not let the expectation factorise, so we proceed by simulation, following the scheme in \ref{app:simulation_OBP_utility}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modeling and results} \label{sec:modelling_results}
+We now illustrate the framework by parametrizing the Spanish FIT-based screening program, then solving it to determine the most appropriate incentive scheme. This use case serves to illustrate the modeling and computational requirements of the approach, as well as its effectiveness. Most of the parameters will be taken from published sources when available; the few remaining ones will be stated as assumptions and evaluated through sensitivity analyses. Monetary amounts will be in 2024 euros. Costs reported for earlier years are updated using the Eurostat health index of consumer prices.\footnote{The case study is meant as a realistic illustration rather than as a straight recommendation for Spanish health PMs. An authority using the procedure would replace its inputs with its own risk model, uptake, costs and valuation of health, and obtain the optimal policy, the uncertainty around it, and the inputs on which the ranking of options depends. Here, these correspond to the response of participation to money and the effect and cost of access support, on which evidence, for instance through a pilot that randomises the incentive, could be gathered first.}
+
+All incentive schemes considered are evaluated on the records of the 2016 medical database described in \ref{app:models}, which covers $339{,}707$ Spanish citizens. Two candidate policies select the target population $\mathcal{T}$ for screening, both involving the standard \emph{faecal immunochemical test} (FIT). The \emph{age-based} policy invites all $N_{\mathcal{T}} = 49{,}074$ citizens aged 60--69. The \emph{risk-based} policy invites the same number of citizens with highest $p_{\emph{PM}}(c=1 \mid x)$, of whom 10{,}940 (22.3\%) are younger than 60. Under the PM's risk model, the citizen group invited by age are expected to contain and average of 122 cancers, while those invited by risk expect 137. In subsequent comparisons, we refer to the age-based policy without incentive as the \emph{status quo}. For modelling simplicity, we assume a single screening round and that a citizen who accepts the screening call returns the test. Completion of the confirmatory colonoscopy is modelled separately.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Model specification} \label{sec:public_scheme_modelling}
+Assume the PM has access to a CRC risk model, such as the one sketched in \ref{app:models}, so they are accurately informed of the probabilities $p_{\emph{PM}}(c \mid x)$. Citizens are assumed to hold their own, possibly distorted, risk assessment $p_C(c \mid x)$. Note that several literature reviews point to lack of information and risk misconception as one of the main reasons for low participation in screening programs, e.g., \cite{wee2005factors}, \cite{le2023exploring}, or \cite{berg2022reasons}. 
+ 
+In the specific case of the database considered, $p_{\emph{PM}}(c=1 \mid x)$ is given by a risk model evaluated on all the covariates available in the records, while the citizens' $p_{\emph{C}}(c=1 \mid x)$ is given by a risk model evaluated on a smaller subset of them.\footnote{Concretely, it is assumed that the citizens do not read the three considered medical conditions (hypercholesterolemia, hypertension and diabetes), thus showing information imbalance with respect to the PM.} The citizen model is calibrated on the age-based policy and held fixed across policies, so uptake differs between them only because they invite different citizens. 
+
+\subsubsection{Common modeling ingredients for all incentive schemes}\label{sec:common_framework}
+All agents are assumed to share the parametrization of the horizon over which health accrues, the health consequences of CRC and of screening, and the uncertainty about them. 
+
+\paragraph{Valuing health}  Consistent with Spanish Health Technology Assessment (HTA) practice \citep{vallejo2018estimating, sacristan2002que} we assume that PM and C value health outcomes in monetary terms, pricing \emph{quality-adjusted life years} (QALYs) at the Spanish cost-effectiveness threshold of $v = 30{,}000$€ per QALY. Further, we assume that a citizen with covariates $x$ has a \emph{remaining life expectancy} $\bar{Y}(x)$, and each of those life-years is quality-adjusted through the EQ-5D \emph{quality-of-life} weight $h(x)$, with $h$ on a scale from 0 (death) to 1 (full health) \citep{garcia2016normative}. These weights describe health states and the agents' preferences enter only through their utilities over the resulting monetary values. Health accrues as a stream over the years a citizen survives, and we write $\mathrm{PV}(Y,\lambda) = \big(1-(1+\lambda)^{-Y}\big)/\lambda$ for the present value of one unit received each year for $Y$ years, discounted at rate $\lambda$. Each agent applies its own discount rate: the PM discounts health at the social rate $\lambda_{\emph{PM}} = 0.03$, a convention in Spanish HTA \citep{lopez2010spanish}; citizens do so at their own $\lambda_C$, which is generally larger (thus under-valuing future consequences) \cite{mahboub2014stated}.
+
+\paragraph{CRC stage and survival} Assume that a citizen without CRC lives their remaining life expectancy, $Y = \bar Y(x)$, so that deaths from other causes enter only through averages. For a citizen with CRC, what screening changes is the stage $g$ at which the cancer is detected:  if done through screening ($r = 1$, $k = 1$), it has stage distribution $\boldsymbol{\phi}^{\text{scr}}$; if missed by the test ($r=0$), not followed up ($r = 1$, $k = 0$) or never screened ($r = \varnothing$) it is eventually detected clinically, with distribution $\boldsymbol{\phi}^{\text{cli}}$.
+Therefore,
+\begin{equation}\label{eq:stage}
+p(g \mid c, k, \theta) =
+\begin{cases}
+\mathbb{I}_{\{g = 0\}}, & c = 0,\\
+\phi^{\text{scr}}_g, & c = 1,\ k = 1,\\
+\phi^{\text{cli}}_g, & c = 1,\ k = 0.
+\end{cases}
+\end{equation}
+Given the stage, the citizen dies of cancer within five years ($d=1$) with probability $\delta_g$, with $\delta_0 = 0$. Citizens surviving this period are treated as cured; all deaths are placed at the middle of the five-year window, $t_D=2.5$ years, as if spread evenly over it. The death probability and the years survived are then
+\begin{equation}\label{eq:qdeath}
+p(d = 1 \mid c, k, \theta) = \sum_{g} p(g \mid c, k, \theta)\, \delta_g, \qquad
+Y(d,x) = \bar Y(x)\,(1 - d) + t_D\, d .
+\end{equation}
+To agent $j \in \{PM, C\}$, discounting at rate $\lambda_j$, the health stream is then worth
+\begin{equation}\label{eq:vfuture}
+V^{j}_{\text{future}}(d, x) = v \cdot h(x) \cdot \mathrm{PV}\big(Y(d,x), \lambda_j\big).
+\end{equation}
+
+We assess the stage distributions by detection and the survival rates drawing on data from the Spanish registries in \citet{cardoso2022overall}, which cover ages 50--69 from four territorial screening programmes. There, for example, 50.9\% of screen-detected CRCs are diagnosed at stage I against 19.1\% of those detected clinically. Death by stage follows from the five-year overall survival $S_g$ of CRC not detected by screening, $\delta_g = 1 - S_g/S_0$, with $S_0 = 0.963$ the five-year survival from other causes at the patients' ages (Instituto Nacional de Estad\'{i}stica [INE], \citeyear{ine2024mortalidad}). At these values, the average probability of death from CRC detection by screening and clinically is, respectively, $\bar\delta_{\text{scr}} = 0.220$ and $\bar\delta_{\text{cli}} = 0.364$. Full details may be seen in Table \ref{tab:death_prob}, \ref{appendix:prob}.
+
+\paragraph{Treatment and health loss} Cancer and its treatment also reduce quality of life (QoL) while they last. A cancer diagnosed at stage $g$ lowers QoL by a weight $\Delta h_g(x)$ during the first $T_g$ years after diagnosis, which to agent $j$ is worth
+\begin{equation}\label{eq:vtreat}
+V^{j}_{\text{treat}}(g, x) = v \cdot \Delta h_g(x) \cdot \mathrm{PV}(T_g,\lambda_j).
+\end{equation}
+We take the QoL decrements from the meta-analysis of \citet{djalalov2014review}, measured on people with a QoL weight of $0.90$, and scale them to each citizen's weight $h(x)$. This gives $\Delta h_g(x) = 0.05\,h(x)/0.90$ for $T_g = 1$ year at stages I--III, and $\Delta h_{\text{IV}}(x) = 0.24\,h(x)/0.90$ for $T_{\text{IV}} = t_D$ years at stage IV. The decrement applies whether or not the citizen survives the cancer and counts for both agents. Values are summarised in Table~\ref{tab:death_prob}, \ref{appendix:prob}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Complications} Screening has one further effect on health: the potential complications from colonoscopy, which include procedural operational complications, such as perforation or bleeding, and procedure-related deaths \citep{reumkens2016post, lin2021screening, barre2020cost}. These are measured as an expected loss $L_{COL}$ in QALYs, not temporally discounted as they are incurred within weeks of the test. Colonoscopy causes 2.9 deaths per 100{,}000 procedures \citep{reumkens2016post}. Multiplied by the discounted quality-adjusted life expectancy of a citizen aged 60--69, 14.04 QALYs, this gives $L_{COL} = 4.07 \times 10^{-4}$ QALY, which we apply at all ages. Perforation and bleeding only add treatment costs, included in $c_{col}$, as the QoL they take away is short-lived.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Test results and follow-up} The probability of screening results, $p(r \mid c, s)$, follows from the sensitivity ($sen$) and specificity ($spe$) of the test $scr(x)$ assigned to the citizen, described in Table~\ref{tab:screening_tests}, \ref{appendix:prob}. They are adopted as properties of the test rather than of the citizen, common and known to both agents. A positive result calls for a confirmatory colonoscopy, which is completed with probability $\zeta$, so that,
+\begin{equation}\label{eq:completion}
+p(r = 1 \mid c, s = 1) = sen \times c + (1 - spe) \times (1 - c), \qquad
+p(k = 1 \mid r) = \zeta \times \mathbb{I}_{\{r = 1\}},
+\end{equation}
+with $\zeta = 0.90$ in Spanish programs (Red de Programas de Cribado de C\'{a}ncer [PPCCR], \citeyear{redcribado2021}; \citealp{moss2012}). A positive citizen who does not complete it ($k = 0$) follows the late clinical detection course in (and is not paid the incentive). Citizens anticipate that they may not complete the colonoscopy after a positive test, and decide accordingly. The stage and death models, $p(g \mid c, k, \theta)$ and $p(d \mid g)$, are assumed to be common to both agents. The citizen beliefs therefore differ from the PM's only in the perceived risk $P_C(c \mid x)$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Outcome uncertainty} Two types of uncertainty remain. Whether a given citizen has CRC, tests positive, is diagnosed at a given stage, and dies of the cancer is realised citizen by citizen, independently given the model parameters. This uncertainty averages out over the large number of citizens. Uncertainty about $\theta$, the stage distributions at diagnosis and treatment costs, does not average out, as $\theta$ is assumed to be common to all citizens. Stage distributions are centered at the shares of the Spanish registries in \citet{cardoso2022overall}, at ages 50--69. With 2{,}662 screen-detected and 5{,}932 other cancers, their sampling error is small and what is uncertain is how well they transfer to the target population. We represent this by the spread across the population stage data in \citet{cardoso2022overall}. Each distribution is Dirichlet, with a concentration $\alpha_0$ that matches that spread, $\alpha_0 = 100$ for screen-detected cancers and $\alpha_0 = 200$ for the clinically-detected ones. The excess death probability of a clinically detected cancer, $\bar\delta_{\text{cli}} - \bar\delta_{\text{scr}}$, then has mean $0.144$ and standard deviation $0.026$. The death probabilities $\delta_g$ are held fixed.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Risk attitude} Each agent evaluates its net monetary value $w$ with a \emph{constant absolute risk aversion} (CARA) utility function, adopting the expression $U_j(w) = \rho_j\big(1 - \exp(-w/\rho_j)\big)$, and representing risk aversion for a positive risk tolerance $\rho_j$, risk proneness for a negative one, and risk neutrality, $U_j(w) = w$, as $|\rho_j| \to \infty$.
+
+Table 1 lists the parameters that are common for all incentive schemes, together with their notation and value choice. 
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}% same column widths in Tables 1, 2, 3 and 7, set by their longest entries
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{147pt} >{\centering\arraybackslash}p{54pt} >{\raggedright\arraybackslash}p{115pt} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Value of a QALY & $v$ & 30{,}000 € & \citealp{vallejo2018estimating} \\
+Social discount rate & $\lambda_{\emph{PM}}$ & 0.03 & \citealp{lopez2010spanish} \\
+Remaining life expectancy & $\bar Y$ & Table~\ref{tab:age_stratified} & \citetalias{ine2024mortalidad} \\
+Quality-of-life weight & $h$ & Table~\ref{tab:age_stratified} & \citealp{garcia2016normative} \\
+Stage distribution at diagnosis & $\boldsymbol{\phi}^{\text{scr}}, \boldsymbol{\phi}^{\text{cli}}$ & Dirichlet; Table~\ref{tab:death_prob} & \citealp{cardoso2022overall} \\
+CRC death probability by stage & $\boldsymbol{\delta}$ & Table~\ref{tab:death_prob} & \citealp{cardoso2022overall} \\
+Five-year survival from other causes & $S_0$ & 0.963 & \citetalias{ine2024mortalidad} \\
+Time from diagnosis to CRC death & $t_D$ & 2.5 yr & Assumption\footnotemark \\
+Colonoscopy harm & $L_{COL}$ & $4.07\times10^{-4}$ QALY & \citealp{reumkens2016post} \\
+QoL loss from cancer treatment & $\Delta h_g$, $T_g$ & Table~\ref{tab:death_prob} & \citealp{djalalov2014review} \\
+Treatment costs by stage & $\boldsymbol{\tau}$ & Gamma; Table~\ref{tab:death_prob} & \citealp{corral2015estimation} \\
+\bottomrule
+\end{tabularx}
+\caption{Common parameters for all mechanisms considered}\label{tab:theta}
+\end{table}
+\footnotetext{Reasonable assumption in the absence of a direct literature value. It will be subject to sensitivity analysis, as other similarly assumed quantities in the paper.}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Citizen preference model}\label{sec:citizen_model}
+
+We now specify $F_C$, the PM's uncertainty about the citizen. Assume that a citizen \emph{type} \citep{assaf2020bayesian} $t_i \sim F_C$ has three components, $t_i = (\gamma_i, A_i, B_i)$. Its \emph{future orientation} $\gamma_i \in [0,1]$ measures how much the citizen attends to future consequences; its \emph{attention} $A_i \in \{0,1\}$ records whether they notice the invitation at all; and, its \emph{burden} $B_i > 0$ is the monetary equivalent of the anxiety, discomfort and time that screening costs them. The burden is stated for a procedure of discomfort weight one and scaled by the weights $\kappa$ of the FIT test and $\kappa_{col}$ of a colonoscopy in Table~\ref{tab:screening_tests}. The components act as follows:
+\begin{itemize}
+    \item \emph{Future orientation}, $\gamma_i$, drives both the \emph{present-bias factor} $\beta_i$, the weight the citizen gives to future relative to present consequences, and its risk perception \citep{huf2021text}
+    \[
+        \beta_i = \beta_{\min} + (1 - \beta_{\min}) \cdot \gamma_i, \qquad
+        P_C(c=1 \mid x) = p_{\emph{C}}(c=1 \mid x)\, \big[f_{\min} + (1 - f_{\min})\cdot \gamma_i\big].
+    \]
+    A more future-oriented citizen both discounts health less and perceives more of their risk, with $p_{\emph{C}}(c = 1 \mid x)$ the citizen risk model evaluated on its risk factors, and $f_{\min}$ the fraction of it perceived by the least future-oriented citizen, $\gamma_i = 0$ \citep{le2023exploring}. We adopt $\gamma_i \sim \mathrm{Beta}(\nu,\nu)$ with $\nu = 5$, $f_{\min} = 0.30$, and $\beta_{\min}=0.36$, so that $\mathbb{E}[\beta_i] = 0.68$, the mean present bias for non-monetary rewards in \citet{cheung2026meta}.
+    \item \emph{Attention}, $A_i$. About a fifth of the screening invited report not having received the invitation \citep{molina2014}. We take $A_i = 1$ with probability $e$, independently of $\gamma_i$ and $x$, and a citizen with $A_i = 0$ never considers the invitation and declines it whatever the incentive. The PM's uncertainty about $e$ is $\mathrm{Beta}(32, 8)$, with mean $0.80$.
+    \item \emph{Burden}, $B_i$. As the burden is positive and right-skewed, $B_i$ is modeled as lognormal. Its log-scale standard deviation $\sigma_B = 1.11$ is fitted to the payment bands of \citet{jonas2010willingness}; its mean $\mu_B$ is set so that uptake without incentive under the age-based policy is $0.35$, as in Spanish FIT programmes \citep{binefa2016colorectal, portero2023uptake}. Being calibrated, $\mu_B$ also absorbs misspecification elsewhere in the citizen model.
+\end{itemize}
+Beyond the type, everything else is assumed to be common to all citizens: the discount rate $\lambda_C = 0.05$ \citep{mahboub2014stated}, the risk-attitude defined by $U_C$, the quality-of-life weights $h$ and $\Delta h_g$, which are population averages by age group, and the stage and death models. 
+
+A citizen who accepts screening immediately bears the burden of the test and, if a positive result is followed up, that of the colonoscopy and its eventual complications. The incentive is paid when the episode is completed. Future health, in contrast, is weighted by the present-bias factor $\beta_i \in [\beta_{\min},1]$, following the quasi-hyperbolic discounting framework \citep{laibson1997golden}, and discounted at the citizen rate $\lambda_C$. The net present value of an outcome to the $i$-th citizen is thus
+\begin{align}\label{eq:wcit}
+w_C(r,k,g,d,\mathcal{I},x, t_i) &=
+  \mathbb{I}_{\{r\neq\varnothing\}}\Big[\mathcal{I} \cdot \mathbb{I}_{\{r \neq \varnothing\}}(1 - r + k)
+  \nonumber - B_i\big(\kappa(scr(x)) + \kappa_{col}\,k\big) - v\,L_{COL}\,k\Big] \nonumber \\
+  & \qquad + \beta_i\, \big[V^{C}_{\text{future}}(d,x) - V^{C}_{\text{treat}}(g,x)\big].
+\end{align}
+Here $\mathbb{I}_{\{r \neq \varnothing\}}(1 - r + k) = 1$ represents whether the full screening episode is completed. The citizen utility over outcomes depends on them only through this net value, and we write it, with slight abuse of notation, as $U_C\big(w_C(r,k,g,d,\mathcal{I},x, t_i)\big)$. The citizen maximises the random expected utility
+\begin{equation}\label{eq:eucit}
+\Psi_C(s \mid \mathcal{I}, x) = \mathbb{E}\big[\,U_C\big(w_C(r,k,g,d,\mathcal{I},x, t_i)\big)\big].
+\end{equation}
+The expectation is over $c$ drawn from the (random) citizen perceived risk $P_C(c \mid x)$, $r$ from $p(r \mid c, s)$, $k$ from $p(k \mid r)$ in \eqref{eq:completion}, and $g$ and $d$ from \eqref{eq:stage} and~\eqref{eq:qdeath}, averaged over $p(\theta)$. The citizen bears no treatment costs, so $w_C$ does not depend on $\theta$, and as $p(g, d \mid c, k, \theta)$ is linear in each stage distribution, averaging over $\theta$ amounts to using the mean stage distributions, whatever $U_C$. Since $\Psi_C$ is random to the PM through $t_i$, \eqref{eq:probPM} gives $\pi_{\emph{PM}}(s \mid \mathcal{I}, x)$ as the probability, over draws of $t_i$, that $s$ maximises it. Citizens are assumed to be risk neutral, valuing health in expected QALYs as HTA does \citep{pliskin1980utility, bleichrodt1997characterizing}, although this is assumption is relaxed in the sensitivity analysis (Section~\ref{sec:public_sens_analysis}).
+
+Table \ref{tab:citizen_params} summarizes the values adopted for 
+the citizen model parameters. 
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}% same column widths in Tables 1, 2, 3 and 7, set by their longest entries
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{147pt} >{\centering\arraybackslash}p{54pt} >{\raggedright\arraybackslash}p{115pt} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Future orientation & $\gamma_i$ & $\mathrm{Beta}(\nu,\nu)$, $\nu = 5$ & Assumption \\
+Present bias & $\beta_i$ & $\beta_{\min} = 0.36$ & \citealp{cheung2026meta} \\
+Perceived risk & $P_C(c=1\mid x)$ & $f_{\min} = 0.30$ & \citealp{le2023exploring} \\
+Burden & $B_i$ & LogN, $\mu_B = 51$€, $\sigma_B = 1.11$ & \citealp{jonas2010willingness}; calibrated \\
+Noticing the invitation & $e$ & Beta(32, 8) & \citealp{molina2014} \\
+Discomfort, test \& colonosc. & $\kappa(\text{FIT})$, $\kappa_{col}$ & 1, 10 & \citealp{jonas2007patient} \\
+Citizen discount rate & $\lambda_C$ & 0.05 & \citealp{mahboub2014stated} \\
+Risk tolerance & $\rho_C$ & $\infty$ (linear) & \citealp{pliskin1980utility} \\
+\bottomrule
+\end{tabularx}
+\caption{Parameters of citizen model.}\label{tab:citizen_params}
+\end{table}
+
+\subsubsection{Policymaker preference model}\label{sec:pm_model}
+
+The PM adopts a health-system perspective discounted at $\lambda_{\emph{PM}}$, bearing the costs of the programme and of treatment, but not the citizens' own burdens. For an invited citizen with covariates $x$, the net value to the PM is
+\begin{align}\label{eq:wpm}
+w_{\emph{PM}}(r,k,g,d,\mathcal{I},x,\theta) &= V^{PM}_{\text{future}}(d,x) - V^{PM}_{\text{treat}}(g,x) - \tau_g - v\,L_{COL}\,k - c_{\text{comm}} \nonumber \\
+  & \quad - \mathbb{I}_{\{r\neq\varnothing\}}\biggl[\mathcal{I} \cdot \mathbb{I}_{\{r \neq \varnothing\}}(1 - r + k) + c_{\text{test}}(scr(x)) + c_{col}\,k \biggr],
+\end{align}
+Here, $c_{\text{comm}}$ covers the invitation, the FIT kit mailed with it, and programme management, paid for every invited citizen whether or not they participate, and not paid when no invitation is sent; $c_{\text{test}}$ is the cost of analysing a returned kit; $c_{col}$ is the cost of the confirmatory colonoscopy; and $\tau_g$ the cost of treating a cancer diagnosed at stage $g$, a component of $\theta$. Treatment costs thus arise only for citizens with CRC and depend on the stage at diagnosis. Their magnitudes come from a Spanish patient-level study \citep{corral2015estimation} and, being positive and right-skewed, they are modelled as Gamma distributed, with moments matching the reported means and standard errors \citep{briggs2006decision}, with Table~\ref{tab:death_prob} listing their values. Stage IV cancers are the least costly to treat, as survival is short, so that at the mean stage distributions a screen-detected cancer costs about as much to treat as a clinically detected one, 43{,}300€ against 44{,}700€. Thus, early detection pays off through survival and QoL rather than through treatment savings. 
+
+Finally, the PM's preferences over the program as a whole are represented by a utility function $u_{\emph{PM}}$ over the profiles $\big(w_{\emph{PM}}(r_i,k_i,g_i,d_i,\mathcal{I},x_i,\theta)\big)_{i \in \mathcal{T}}$, so that $\psi_{\emph{PM}}(\mathcal{I} \mid \mathcal{T}) = \mathbb{E}[u_{\emph{PM}}]$. The expectation is over a draw $\theta \sim p(\theta)$ shared by the whole population and, given it, over $s_i \sim \mathrm{Ber}\big(\pi_{\emph{PM}}(s = 1 \mid \mathcal{I}, x_i)\big)$ from the citizen model (Section~\ref{sec:citizen_model}), $c_i \sim p_{\emph{PM}}(c \mid x_i)$, $r_i \sim p(r \mid c_i, s_i)$ from Table~\ref{tab:screening_tests}, $k_i \sim p(k \mid r_i)$, and $g_i$, $d_i$ from Section~\ref{sec:common_framework}. The PM sets $\mathcal{I}^{*} = \arg\max_{\mathcal{I}} \psi_{\emph{PM}}(\mathcal{I} \mid \mathcal{T})$, a single number under the public scheme. The PM is also assumed to be risk neutral, $u_{\emph{PM}} = \sum_{i \in \mathcal{T}} w_{\emph{PM}}$, the usual choice for public programmes whose gains and losses are spread over many taxpayers \citep{arrow1978uncertainty, baumstark2014relevance}.
+
+Table~\ref{tab:pm_params} collects the PM model parameters.
+\begin{table}[h!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}% same column widths in Tables 1, 2, 3 and 7, set by their longest entries
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{147pt} >{\centering\arraybackslash}p{54pt} >{\raggedright\arraybackslash}p{115pt} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Invitation, kit and management & $c_{\text{comm}}$ & 7.05€ & \citealp{arrospide2018cost} \\
+FIT analysis & $c_{\text{test}}(\text{FIT})$ & 1.15€ & \citealp{arrospide2018cost} \\
+Confirmatory colonoscopy & $c_{col}$ & 541€ & \citealp{arrospide2018cost} \\
+Risk tolerance & $\rho_{\emph{PM}}$ & $\infty$ (linear) & \citealp{arrow1978uncertainty} \\
+Follow-up colonoscopy completion & $\zeta$ & 0.90 & \citetalias{redcribado2021} \\
+\bottomrule
+\end{tabularx}
+\caption{PM model parameters.}\label{tab:pm_params}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Public scheme}\label{sec:public_scheme_results}
+
+\paragraph{Single citizen case} Table~\ref{tab:patients} shows the results for three citizens invited under the risk-based policy. The credible intervals follow from valuing the citizen under each draw of $\theta$.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\begin{tabular}{c c c c c c r}
+\toprule
+\textbf{Citizen} & \textbf{Age} & $p_{\emph{PM}}$ & $p_C$ & \textbf{Uptake no inc.} & $\mathcal{I}^*$ & \textbf{Gain} \\
+\midrule
+1 & 60--69 & 0.0027 & 0.0025 & 0.37 & 11 & 1.8 [$-1.6$, 4.8] \\
+2 & 50--59 & 0.0037 & 0.0018 & 0.34 & 31 & 15.1 [1.2, 26.9] \\
+3 & 50--59 & 0.0073 & 0.0009 & 0.15 & 72 & 112 [50, 167] \\
+\bottomrule
+\end{tabular}
+\caption{Three invited citizens. $p_{\emph{PM}}$, $p_C$: CRC risk assessed by the PM and perceived by C. Uptake no inc.: PM's forecast that C screens without incentive. $\mathcal{I}^*$: optimal incentive (€). Gain: expected gain from offering $\mathcal{I}^*$ rather than no incentive, in € per citizen, with 95\% credible interval.}\label{tab:patients}
+\end{table}
+The three cases serve to distinguish two forces affecting the optimal incentive: i) a higher risk assessed by the PM pushes the incentive up, as each screener is then more likely to have a cancer found early; ii) a higher perceived risk by the citizen raises baseline uptake and pushes the incentive down, since more of each euro then goes to citizens who would have screened anyway. When both assessments nearly coincide, as for citizen 1, the incentive is worth the least and even its 95\% credible interval covers zero. As the gap widens, from citizen 1 to citizens 2 and 3, the optimum rises from 11€ to 31€ and 72€ due to the risk difference assessed by the PM and C. The incentive thus pays off where the citizen underestimates the risk the PM assesses.
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\paragraph{Population case} We now choose a common incentive for each of the two policies introduced: age-based and risk-based.  Figure~\ref{fig:images_experiments2} shows the expected net benefit against no screening as a function of the incentive. Table~\ref{tab:public_results} summarizes the resulting options. For each, it gives the optimal common incentive, the share of the invited who screen, the expected cancers detected through screening, the gain per invited citizen over the status quo and the share of draws of $\theta$ in which the option is best. 
+
+\begin{figure*}[h!]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{targeting_net_benefit.pdf}
+    \end{minipage}
+    \caption{Net benefit against no screening by common incentive, age- and risk-based policies, with 95\% intervals over $\theta$. Star denotes optimal incentive $\mathcal{I}^*$.}
+    \label{fig:images_experiments2}
+\end{figure*}
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\begin{tabular}{l c c c r c}
+\toprule
+\textbf{Option} & $\mathcal{I}^*$ (€) & \textbf{Uptake} & \textbf{CRC det.} & \textbf{Gain over SQ (€)} & \textbf{P(best)} \\
+\midrule
+Age-based, no incentive (SQ)         & 0.0 & 35.0\% & 31.9 & --- & 0.000 \\
+Age-based, optimal incentive         & 8.3 & 41.8\% & 36.9 & 0.9 [$-1.2$, 2.7] & 0.000 \\
+Risk-based, no incentive             & 0.0 & 35.7\% & 34.3 & 3.7 [2.2, 5.0] & 0.080 \\
+\textbf{Risk-based, optimal incentive} & \textbf{14.4} & \textbf{46.7\%} & \textbf{44.1} & \textbf{6.6} [0.7, 11.7] & \textbf{0.920} \\
+\bottomrule
+\end{tabular}
+\caption{Public scheme options, with 95\% credible intervals. Best option in bold.}\label{tab:public_results}
+\end{table}
+
+Both policies are worth running without incentive, the status quo gaining 21.8€ per invited citizen against no screening. Inviting by risk adds 3.7€ per invited citizen with the same number of invitations, because the citizens it invites carry more cancers. Under the risk-based policy, the optimal common incentive is 14.4€, above the 8.3€ of the age-based policy, because each additional screener is assessed as higher risk and, as the citizen does not read this increased risk, needs more persuasion, as discussed above. The incentive adds 2.9€, and together with risk-based invitation it improves on the status quo by 6.6€ per invited citizen. This option is the best in $92\%$ of the draws of $\theta$, the same policy without incentive being preferred in the rest.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Sensitivity analysis} \label{sec:public_sens_analysis}
+
+The credible intervals reflect the uncertainty about $\theta$. Here we vary the remaining model inputs to analyse their sensitivity to the numerical choice.
+
+\paragraph{Value of a QALY} Figure~\ref{fig:v_sweep} varies the value of a QALY between 15{,}000 and 60{,}000€ (baseline 30{,}000€). The optimal incentive under the risk-based policy rises along this range, and the program remains worth running throughout. The right panel shows the acceptability curve for each alternative. Below about 17{,}500€ it is risk-based screening without incentive, above it is the same policy with incentive, and no age-based option is ever preferred.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\linewidth]{v_sweep.pdf}
+    \caption{Sensitivity to the economic value of a QALY. Left: optimal incentive per policy. Right: acceptability curve per policy.}
+   \label{fig:v_sweep}
+\end{figure}
+
+\paragraph{Citizen model} Table~\ref{tab:sensitivity} varies the remaining inputs one at a time. Risk-based invitation gains in every scenario and every draw of $\theta$. The value of the incentive instead depends on how strongly uptake responds to money, which the calibration does not pin down. It rises when burdens are less dispersed, from 2.9€ to 10.4€ with $\sigma_B = 0.5$, and falls as citizens become more risk averse, vanishing at $\eta = 2$. Here $\rho_C = W/\eta$, with $W \approx 236{,}800$€ the discounted health stock of a mean citizen aged 60--69, and $\eta = \pm 1$ and $\pm 2$ are the usual central estimate and bound for relative risk aversion \citep{chetty2006new}.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+
+\begin{tabular}{l c c c r c}
+\toprule
+\textbf{Scenario} & $\mathcal{I}^*$ (€) & \textbf{Risk-based} & \textbf{Incentive} & \textbf{Total} & \textbf{P(inc.)} \\
+\midrule
+Inputs of Tables~\ref{tab:theta}--\ref{tab:pm_params} & 14.4 & 3.7 & 2.9 & 6.6 [0.7, 11.7] & 0.920 \\
+\midrule
+\multicolumn{6}{l}{\emph{Citizen model}} \\
+Risk-averse citizens ($\eta = 1$) & 7.0 & 4.3 & 0.4 & 4.7 [1.5, 7.6] & 0.725 \\
+Risk-averse citizens ($\eta = 2$) & 0.0 & 5.0 & 0.0 & 5.0 [3.0, 6.9] & 0.000 \\
+Risk-prone citizens ($\eta = -1$) & 16.6 & 3.3 & 6.1 & 9.3 [1.3, 16.4] & 0.960 \\
+Risk-prone citizens ($\eta = -2$) & 17.0 & 3.0 & 9.4 & 12.5 [2.5, 21.2] & 0.985 \\
+Baseline participation $0.25$ & 19.6 & 2.4 & 3.9 & 6.3 [0.1, 11.7] & 0.935 \\
+Baseline participation $0.45$ & 9.5 & 5.3 & 1.6 & 6.9 [1.7, 11.4] & 0.875 \\
+Citizen discount rate $0.03$ & 11.7 & 3.9 & 1.4 & 5.4 [0.8, 9.4] & 0.845 \\
+Citizen discount rate $0.07$ & 15.8 & 3.5 & 4.3 & 7.8 [0.9, 13.9] & 0.945 \\
+Burden dispersion $\sigma_B = 0.5$ & 20.5 & 2.3 & 10.4 & 12.6 [1.2, 22.7] & 0.970 \\
+Burden dispersion $\sigma_B = 1.0$ & 15.5 & 3.5 & 3.6 & 7.1 [0.6, 12.9] & 0.925 \\
+Noticing invitation, $e = 0.7$ & 11.6 & 3.9 & 1.9 & 5.9 [1.1, 10.1] & 0.905 \\
+Noticing invitation, $e = 0.9$ & 16.2 & 3.5 & 3.6 & 7.1 [0.4, 12.9] & 0.925 \\
+\midrule
+\multicolumn{6}{l}{\emph{Stage distributions}} \\
+Sampling uncertainty only & 14.9 & 3.8 & 3.1 & 6.8 [5.9, 8.0] & 1.000 \\
+Concentrations halved & 14.9 & 3.8 & 3.1 & 6.8 [$-$1.5, 15.0] & 0.850 \\
+Single territory programme stages & 15.9 & 3.9 & 3.3 & 7.2 [1.4, 12.5] & 0.935 \\
+\midrule
+\multicolumn{6}{l}{\emph{Survival by mode of detection}} \\
+From overall survival & 25.7 & 6.0 & 5.7 & 11.7 [6.1, 17.2] & 0.995 \\
+From disease-specific survival & 19.7 & 4.8 & 4.2 & 9.0 [3.2, 14.6] & 0.970 \\
+\midrule
+\multicolumn{6}{l}{\emph{Information}} \\
+PM reads covariates as C & 9.2 & 1.6 & 1.1 & 2.6 [$-$0.6, 5.4] & 0.825 \\
+Citizens read all of $x$ as PM & 7.0 & 6.8 & 1.0 & 7.8 [2.7, 12.3] & 0.860 \\
+\midrule
+\multicolumn{6}{l}{\emph{Follow-up colonoscopy}} \\
+Follow-up completion $\zeta = 1$ & 15.9 & 4.1 & 3.3 & 7.3 [0.8, 13.1] & 0.920 \\
+Follow-up completion $\zeta = 0.8$ & 12.8 & 3.3 & 2.5 & 5.8 [0.6, 10.4] & 0.920 \\
+\midrule
+\multicolumn{6}{l}{\emph{PM's risk attitude w.r.t. $\theta$}} \\
+$\rho_{\emph{PM}} = 1\times$ status quo cost & 10.0 & 3.3 & 1.7 & 5.0 & --- \\
+$\rho_{\emph{PM}} = 0.25\times$ status quo cost & 2.0 & 2.4 & 0.1 & 2.5 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Single parameter sensitivity scenarios for the risk-based policy, in € per invited citizen against the status quo. Each row changes one input of the first. Risk-based: gain from inviting by risk rather than by age, without incentive. Incentive: what $\mathcal{I}^*$ adds. Total: their sum, with 95\% credible interval. P(inc.): probability that $\mathcal{I}^*$ beats no incentive.}\label{tab:sensitivity}
+\end{table}
+
+\paragraph{Health inputs} The uncertainty about the stage distributions sets the width of the credible interval but barely moves its centre. Letting survival within a stage differ by detection mode, as the registries report, raises the gain to 9.0--11.7€. Since that difference also reflects lead-time and length bias, we read it as an upper bound.
+
+\paragraph{Information and follow-up} A PM that reads only the covariates the citizen reads loses nearly two thirds of the gain, so the PM's extra information and the incentive are complements. Citizens who read all covariates as the PM does attend unprompted when at risk. This nearly doubles the gain from risk-based invitation and cuts that from the incentive by two thirds, so informing citizens substitutes for paying them. Incomplete follow-up lowers the gain, from 7.3€ with full completion to 5.8€ when only 80\% of positive citizens complete it.
+
+\paragraph{The PM's risk attitude} A PM averse to the uncertainty about $\theta$ values each option by the sure amount it would accept in its place. Only this uncertainty matters, as chance in individual outcomes averages out over the many citizens of a programme. With a risk tolerance equal to the cost of running the status quo, about 673{,}000€ per round, the PM pays an incentive of 10€ rather than 14.4€, and only 2€ with a quarter of that tolerance. Risk-based invitation keeps most of its gain in both cases.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Outcome-based payment} \label{sec:obp_modelling}
+We now specify how the SP's incentives and support act on each agent's problem within the OBP scheme. The screening program follows its standard pathway, a mailed invitation with a FIT kit, to which baseline uptake is calibrated. In addition, the SP can vary the incentive across groups of citizens, help those who do not respond to obtain and return the test, and contact citizens with a positive screening test who have not completed the entire program by undergoing colonoscopy. As Section~\ref{sec:OBP} discussed, the PM is assumed unable to offer these itself.
+
+\subsubsection{Citizen model for OBP}\label{sec:obp_c}
+Citizen preferences and beliefs are those in Section~\ref{sec:citizen_model}. Navigation and access support act on them through the type $t_i = (\gamma_i, A_i, B_i)$, and follow-up navigation acts on completion:
+\begin{itemize}
+    \item \emph{Navigation support} achieves two things through a personal contact.
+    First, it makes the citizens who never noticed the invitation aware of it, setting $A_i = 1$; and, second, it corrects a share $\chi \in [0, 1]$ of the under-perception of their own risk,
+    through 
+    \[
+        P_C(c=1 \mid a, x) = p_C(c=1 \mid x)\,
+        \big[f_{\chi} + (1 - f_{\chi})\, \gamma_i\big], \qquad
+        f_\chi = f_{\min} + \chi\,\ell^N (1 - f_{\min}).
+    \]
+    We adopt $\chi \sim \mathrm{Beta}(1, 0.44)$, with median 0.80, which reproduces the estimated pooled effect of navigation on uptake \citep{ramai2026}. The covariates the citizen does not weigh remain ignored, and their bias $\beta_i$ is unchanged.
+    \item \emph{Access support} removes a fraction $b$ of the burden $B_i$ of the test: $B_i \to B_i \times (1 - b\, \ell^A)$. The burden of the confirmatory colonoscopy is unchanged. It helps only citizens who attended the invitation. As the SP cannot tell from other non-responders, it is delivered and paid for to every non-responder. We adopt 
+     $b \sim \mathrm{Beta}(5.5, 4.7)$, with median 0.54, matching mailed-kit trials \citep{piette2017, vanroosbroeck2012}.
+    \item \emph{Follow-up navigation}, $\ell^F \in \{0, 1\}$ for the whole campaign, contacts, when used, the $n_F$ positive citizens who do not book their colonoscopy after some weeks, and raises the probability  $p(k = 1 \mid r = 1)$ of completing it from $\zeta$ to  $\zeta_F = \zeta + \varepsilon\, (\bar\zeta - \zeta)$. Here $\bar\zeta = 0.95$ reflects that not every positive citizen can complete the colonoscopy \citep{bertels2022}, and $\varepsilon = 0.25$ is the share of the remaining non-completers that navigation persuades \citep{coronado2025, chua2026}. Unlike $b$ and $\chi$, $\varepsilon$ is kept fixed for simplicity.
+\end{itemize}
+No form of support is assumed to make any type less willing to screen. The forecast $\pi_{\emph{PM}}(s \mid a, x, \xi)$ depends now on the offer $a$ and the effects $\xi$ in the citizen problem. All other primitives of the citizen model are as in the public scheme.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Service provider preference model}\label{sec:obp_sp}
+The PM provides the SP its risk model, its citizen model and the unit prices of Table~\ref{tab:pm_params}. The SP campaign assigns to each covariate profile $x$ an incentive $\mathcal{I}(x)$ and a support plan $\ell(x) = (\ell^{N}(x), \ell^{A}(x)) \in \{0,1\}^2$, stating whether citizens with covariates $x$ who do not respond to the invitation receive navigation and access support, and a single follow-up navigation decision $\ell^F$ for the whole campaign. Incentives may differ across profiles.
+
+Each form of support costs the SP per citizen supported or contacted, whether or not they then screen, the quantities $c_{N}$, $c_{A}$ and $c_F$ in Table~\ref{tab:obp_params}. The SP costs of invitation and support are $m$ times the PM's, while care is reimbursed at cost through BP. We take $\log m \sim \mathcal{N}(0, 0.25^2)$, so that $m$ has median 1, as private production of public services is not systematically cheaper than public production \citep{bel2010private}, the 0.25 spread being an assumption. Its net value is
+\begin{align}\label{eq:wsp}
+  w_{\emph{SP}}(\mathbf{a}, \mathbf{s}, \mathbf{r}, \mathbf{k}, \mathcal{O}, z, m)
+  &= obp(\mathcal{O}, z) - BP(\mathcal{O}) - m\, c_F\, \ell^F n_F \notag \\
+  &\quad - \sum_{i \in \mathcal{T}} \big[\, m\, c_{\text{comm}} + \mathcal{I}(x_i)\, y_i \big] - m \sum_{i \in \mathcal{T}_0}
+    \big(c_{N}\, \ell^{N}(x_i) + c_{A}\, \ell^{A}(x_i)\big),
+\end{align}
+where the completed episodes $y_i$ and the follow-up contacts $n_F$ follow from $\mathbf{r}$ and $\mathbf{k}$.
+
+The SP profit is uncertain, because of the uncertain effects $\xi$ of navigation and access support. We take the SP to be risk averse, $U_{\emph{SP}}(w) = \rho_{\emph{SP}}\big(1 - \exp(-w / \rho_{\emph{SP}})\big)$,  where $\rho_{\emph{SP}} > 0$ is its risk tolerance, the larger the closer the SP is to risk neutrality. Following \citet{howard1988}, who found firms' risk tolerance to be about 6\% of their annual revenue (see also \citealp{smith2004risk}), we set $\rho_{\emph{SP}}$ in proportion to the SP's size, $\rho_{\emph{SP}} = 0.06\, M\, V$. Here, $V$ is the expected payment to the SP, base payment included, under the contract designed for a known risk-neutral SP. It measures the size of the contract, and $M$ is the SP's annual revenue as a multiple of $V$. The PM does not know $M$ and takes it to be log-uniform on $[0.5, 64]$, from a small provider for which the contract is twice its yearly revenue to a large firm for which it is marginal.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Policymaker preference model for OBP}\label{sec:obp_pm}
+The PM now purchases the programme. It no longer bears the cost of screening, but pays the contract, which can exceed that cost by the outcome payment and the completion payment. Neither the incentive nor the support appears in its objective, since the SP pays for them and the PM pays only on the audited record,
+\begin{align}\label{eq:wpm_obp}
+w_{\emph{PM}}(\mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}, \mathbf{x}, \theta, \mathcal{O}, z)
+&= \sum_{i \in \mathcal{T}} \bigl[\,
+    V^{PM}_{\text{future}}(d_i, x_i) - V^{PM}_{\text{treat}}(g_i, x_i) - \tau_{g_i} - v\,L_{COL}\,k_i \,\bigr] - obp(\mathcal{O}, z).
+\end{align}
+Health and treatment run over the whole target population, whether or not citizens screen. The campaign reaches (\ref{eq:wpm_obp}) through the outcomes it induces. Unlike the public scheme, $w_{\emph{PM}}$ does not decompose across citizens, the outcome payment being defined on population aggregates.
+
+The PM does not know the SP costs or its risk attitude. Thus, it cannot predict which campaign the SP will run, or, actually, whether it will accept the contract at all. Its forecast \eqref{eq:sp_forecast} does not depend on $\xi$, as the SP chooses its campaign before it is known, and assigns a probability to each campaign and to declining. If the SP declines the contract, the PM runs the program by itself under the same invitation policy, without incentive. The PM expected utility is \eqref{eq:pm_util}, with $u_{\emph{PM}}$ applied to $w_{\emph{PM}}$ as in the public scheme.
+
+Table~\ref{tab:obp_params} collects the OBP-specific parameters.
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}% same column widths in Tables 1, 2, 3 and 7, set by their longest entries
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{147pt} >{\centering\arraybackslash}p{54pt} >{\raggedright\arraybackslash}p{115pt} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Navigation effect & $\chi$ & Beta(1, 0.44) & \citealp{ramai2026} \\
+Navigation cost & $c_{N}$ & 40€ & \citealp{demil2018} \\
+Access support effect & $b$ & Beta(5.5, 4.7) & \citealp{piette2017} \\
+Access support cost & $c_{A}$ & 7€ & \citealp{arrospide2018cost} \\
+Follow-up navigation cost & $c_F$ & 150€ & \citealp{reynolds2025increasing} \\
+Follow-up navigation effect & $\varepsilon$, $\bar\zeta$ & 0.25, 0.95 & \citealp{coronado2025, chua2026} \\
+SP cost multiple & $m$ & LogN$(0, 0.25^2)$ & \citealp{bel2010private}; Assumption \\
+SP size & $M$ & LogU$[0.5, 64]$ & Assumption \\
+SP risk tolerance & $\rho_{\emph{SP}}$ & $0.06\, M V$ & \citealp{howard1988} \\
+\bottomrule
+\end{tabularx}
+\caption{Parameters specific to the OBP scheme.}\label{tab:obp_params}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{OBP scheme results}\label{sec:obp_scheme_results}
+As for the public scheme, values are per invited citizen and against the age-based status quo. Under the risk-based policy and with all four operational levers available to the SP, the best contract for the PM is $z^* = (0.50, 0.40, 300\text{€}, 11.5\text{€})$. The PM thus pays no outcome payment below $40\%$ coverage, the full $11.5$€ per invited citizen from $50\%$, and $300$€ per completed follow-up colonoscopy. Because the PM does not know the SP costs or risk attitude, it expects the SP to decline the contract with probability about 0.2, in which case the PM runs risk-based screening without incentive. When the SP accepts, it varies incentives across groups of citizens and supports access to the test where that support works best. Table~\ref{tab:sp_campaign} compares its campaign with the public scheme, by age and sex. The SP pays the largest incentives to citizens under 60 and to men, who screen least without them, and little to the rest, while the public scheme pays 14€ to every screener. Uptake is nonetheless higher than under the public scheme in every group, as access support raises it more cheaply than cash. Overall, the contract screens more citizens than the public scheme and gains 9.3€ per invited citizen against the status quo.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+
+\begin{tabular}{l c c c c c}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Public scheme}} & \multicolumn{2}{c}{\textbf{Contract}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+\textbf{Group} & \textbf{Share invited} & \textbf{Incentive (€)} & \textbf{Uptake} & \textbf{Incentive (€)} & \textbf{Uptake} \\
+\midrule
+Aged 40--49 & 0.4\% & 14.0 & 21\% & 14.6 & 26\% \\
+Aged 50--59 & 21.9\% & 14.0 & 39\% & 9.8 & 46\% \\
+Aged 60--69 & 77.7\% & 14.0 & 49\% & 2.1 & 52\% \\
+\midrule
+Men & 77.9\% & 14.0 & 46\% & 4.2 & 50\% \\
+Women & 22.1\% & 14.0 & 49\% & 1.9 & 53\% \\
+\bottomrule
+\end{tabular}
+\caption{Incentive per screener and uptake by group under the public scheme and the contract, risk-based policy. Contract values include the probability that no SP takes it.}\label{tab:sp_campaign}
+\end{table}
+
+Figure~\ref{fig:obp_value_map} displays how the PM value changes around the optimal $z^*$. Many contracts are almost as good as $z^*$, but they all lie in a narrow band. In panel (a), the upper threshold must sit just above the coverage the SP reaches. If it is set lower, the contract pays for coverage that would be reached anyway. If higher, full payment is harder to reach, so the SP declines more often and, when it accepts, offers smaller incentives. In panel (b), the completion and outcome payments can replace each other. If the SP were known to be risk neutral, they would be close substitutes and $z_3 = 0$ would lose almost nothing. Because the SP may be risk averse, paying part of the contract per completed colonoscopy adds little value, 0.20€ per invited citizen over the best contract without it. Outside the band, a lower payment makes the SP decline, and a higher one does not change the campaign and only adds to the SP profit.
+\begin{figure*}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{obp_value_map.pdf}
+    \caption{Value to the PM of contracts around $z^*$, marked by a star, against risk-based screening without incentive. Panel (a) varies the coverage thresholds and panel (b) the payments.}
+    \label{fig:obp_value_map}
+\end{figure*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Sensitivity analysis} \label{sec:obp_sens}
+Table~\ref{tab:obp_sensitivity} varies which instruments the SP can use and the parameters specific to the delegated scheme, holding the citizen model and the draws of $\theta$ fixed and re-optimizing the contract in each scenario.
+
+\begin{table}[!ht]
+\centering
+\footnotesize
+
+\begin{tabular}{l r c c c}
+\toprule
+\textbf{Scenario} & \textbf{PM: $\Delta$SQ (€)} & \textbf{P(dec.)} & \textbf{$\Delta$Pub (€)} & \textbf{P($\Delta$Pub $>$ 0)} \\
+\midrule
+All instruments & 9.3 [1.9, 15.9] & 0.20 & 2.8 & 1.000 \\
+\midrule
+\multicolumn{5}{l}{\emph{Instruments available to the SP}} \\
+None & 5.1 [0.6, 9.1] & 0.30 & $-$1.4 & 0.020 \\
+Group incentives only & 5.1 [0.6, 9.1] & 0.30 & $-$1.4 & 0.020 \\
+Navigation only & 5.2 [0.3, 9.5] & 0.30 & $-$1.4 & 0.005 \\
+Access support only & 9.3 [0.9, 16.7] & 0.22 & 2.8 & 0.990 \\
+Follow-up navigation only & 5.1 [0.6, 9.1] & 0.30 & $-$1.4 & 0.020 \\
+\midrule
+\multicolumn{5}{l}{\emph{Access support and navigation}} \\
+Burden removed $b = 0.25$, known & 5.3 [1.5, 8.7] & 0.40 & $-$1.2 & 0.095 \\
+Burden removed $b = 0.75$, known & 14.6 [2.8, 24.8] & 0.13 & 8.0 & 0.995 \\
+Cost $c_{A} = 14$€ & 6.5 [0.9, 11.6] & 0.31 & 0.0 & 0.470 \\
+Cost $c_{N} = 15$€ & 15.3 [0.7, 28.2] & 0.18 & 8.8 & 0.975 \\
+Cost $c_F = 15$€ & 9.8 [2.1, 16.6] & 0.20 & 3.3 & 1.000 \\
+\midrule
+\multicolumn{5}{l}{\emph{Service provider}} \\
+SP cost multiple $m$, median 2 & 4.2 [0.7, 7.2] & 0.73 & $-$2.4 & 0.030 \\
+Three bidders & 12.2 [3.8, 19.5] & 0.08 & 5.7 & 1.000 \\
+Risk with risk-neutral investors & 9.8 [1.5, 17.2] & 0.18 & 3.3 & 1.000 \\
+\multicolumn{5}{l}{\emph{SP belief about the effects of support}} \\
+SP expects support to work better & 10.4 [2.0, 17.7] & 0.18 & 3.8 & 1.000 \\
+SP expects support to work worse & 9.2 [1.9, 15.6] & 0.22 & 2.6 & 1.000 \\
+SP belief unknown to the PM & 9.3 [1.4, 16.3] & 0.20 & 2.8 & 1.000 \\
+\midrule
+\multicolumn{5}{l}{\emph{Contract and citizens}} \\
+$z_3$ per confirmed cancer & 9.3 [1.8, 15.9] & 0.20 & 2.7 & 1.000 \\
+Follow-up completion $\zeta = 1$ & 10.5 [2.3, 17.8] & 0.18 & 3.2 & 1.000 \\
+Follow-up completion $\zeta = 0.8$ & 8.1 [1.4, 14.0] & 0.23 & 2.3 & 1.000 \\
+Baseline participation $0.25$ & 8.2 [$-$1.2, 16.5] & 0.22 & 1.9 & 0.905 \\
+Noticing the invitation, $e = 0.7$ & 9.0 [$-$1.1, 17.8] & 0.29 & 3.1 & 0.905 \\
+Noticing the invitation, $e = 0.9$ & 10.9 [1.7, 18.9] & 0.17 & 3.8 & 1.000 \\
+Age-based policy & 3.0 [$-$0.8, 6.4] & 0.30 & 2.2 & 0.995 \\
+\midrule
+\multicolumn{5}{l}{\emph{Public scheme with access support, against the contract with all instruments}} \\
+At SP cost & 13.3 & --- & $-$4.0 & 0.005 \\
+At $1.5\times$ SP cost & 11.3 & --- & $-$1.9 & 0.075 \\
+At $2\times$ SP cost & 9.3 & --- & 0.0 & 0.520 \\
+\bottomrule
+\end{tabular}
+\caption{OBP scenarios under risk-based policy unless stated, in € per invited citizen. Each row changes one input of the first. PM: $\Delta$SQ: PM gain against the status quo, with 95\% credible interval. P(dec.): probability that the SP declines. $\Delta$Pub: contract advantage over the public scheme. P($\Delta$Pub $>$ 0): share of draws of $\theta$ in which it is positive.}\label{tab:obp_sensitivity}
+\end{table}
+
+\paragraph{Where does the advantage come from}
+Without these instruments, the SP runs the campaign the PM would run itself plus a margin, so the contract is worth less than the public scheme. Group incentives and navigation add little, and follow-up navigation pays off only if contacts cost less than 150€. Access support is what makes the contract worthwhile, and the contract falls behind the public scheme if support removes only a quarter of the test burden or costs more than about 14€ per citizen. An SP with twice the PM's costs would decline the contract in most cases. Of what the contract adds to risk-based screening without incentive, two thirds go to the PM and one third to the SP as expected profit.
+
+\paragraph{The SP risk attitude}
+Table~\ref{tab:sp_attitude} considers SPs of different size $M$, and hence risk tolerance $\rho_{\emph{SP}}$. Knowing $\rho_{\emph{SP}}$ would be worth only 0.29€ per invited citizen, as $z^*$ already allows for an SP that dislikes risk. Assuming a risk-neutral SP is what costs. That contract pays mostly for coverage, which depends on the uncertain effects of support, so a small SP declines it two times in three and the PM loses 3.2€ per invited citizen.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+
+\begin{tabular}{l c c}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Loss with contract designed for}} \\
+\cmidrule(lr){2-3}
+\textbf{SP} & \textbf{the PM's belief, $z^*$} & \textbf{a risk-neutral SP} \\
+\midrule
+Small, $M = 0.6$ & 0.09 (0.30) & 3.19 (0.67) \\
+Large, $M = 10$ & 0.21 (0.18) & 0.03 (0.22) \\
+Risk neutral & 0.41 (0.18) & 0.00 (0.18) \\
+\midrule
+Average over the PM's belief & \textbf{0.29} & 0.73 \\
+\bottomrule
+\end{tabular}
+\caption{PM's loss against knowing $\rho_{\emph{SP}}$, in € per invited citizen, and probability that SP declines (in parentheses). Risk-based policy.}\label{tab:sp_attitude}
+\end{table}
+
+\paragraph{Shifting the risk to investors}
+Social impact bonds \citep{fraser2018narratives} move the outcome risk from the provider to investors, who pay the provider's costs upfront and are repaid by the PM, with a profit, if the agreed outcomes are reached. Investors holding many such bonds are close to risk neutral, so the PM could offer the contract designed for a risk-neutral SP, worth about 0.5€ more per invited citizen than $z^*$ (Table~\ref{tab:obp_sensitivity}). This pays off only if the investors' profit on the 11.5€ per invited citizen they advance is below about 4\%.
+
+\paragraph{Competition}
+With three firms whose costs and sizes are drawn independently from the PM's belief, the contract is declined only if none of them finds it worth running, and its value rises by about a third (\ref{app:bidders}). The gain would be smaller if the firms' costs moved together.
+
+\paragraph{The SP's belief about support effects}
+An SP that expects support to work better than the PM does accepts a lower payment, and a PM that knows this gains 1.37€ per invited citizen by designing the contract for it, against only 0.17€ for an SP that expects support to work worse. A PM that does not know the SP's belief can design the contract for all three beliefs at once, with equal weights, and loses nothing against $z^*$.
+
+\paragraph{Value of information}
+The expected value of information \citep{briggs2006decision} of an input is what the PM would gain by designing the contract knowing it, which we estimate on population replicates not used in the design. It is 0.41€ per invited citizen for $\theta$, 0.56€ for the support effects $\xi$, and 0.44€ for the citizens' response, through $\sigma_B$ and $e$ drawn from priors centred on Table~\ref{tab:citizen_params}, together 1.03€. This bounds what a pilot or further data could be worth to the PM.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{A comparison for Spanish screening programs} \label{sec:comparison}
+
+Table~\ref{tab:comparison} compares the four screening program options for the whole target population, extrapolated to the 6.2 million residents of Spain aged 60--69 (assuming they resemble the citizens of our case study). For each option it reports the share of the invited who screen, the cancers detected through screening, the deaths from CRC within five years as a share of the population cancers, the health gained and the treatment saved against no screening, the program costs, and the SP and PM net values, which add up to the benefits minus the costs. 
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\linewidth}{!}{%  the only table too wide for the page at its natural size
+\begin{tabular}{l c c c c c c c c c c c}
+\toprule
+ & & & & \multicolumn{2}{c}{\textbf{Benefits (M€)}} & \multicolumn{4}{c}{\textbf{Costs (M€)}} & \multicolumn{2}{c}{\textbf{Net value (M€)}} \\
+\cmidrule(lr){5-6} \cmidrule(lr){7-10} \cmidrule(lr){11-12}
+\textbf{Option} & \textbf{\begin{tabular}[b]{@{}c@{}}Screened\\(\%)\end{tabular}} & \textbf{\begin{tabular}[b]{@{}c@{}}CRC\\detected\end{tabular}} & \textbf{\begin{tabular}[b]{@{}c@{}}CRC deaths\\(\%)\end{tabular}} & \textbf{Health} & \textbf{Treat.} & \textbf{Incent.} & \textbf{Screen.} & \textbf{Invit.} & \textbf{Support} & \textbf{SP} & \textbf{PM} \\
+\midrule
+Status quo & 35.0 & 4,010 & 32.5 & 212.1 & 6.1 & 0.0 & 40.3 & 43.5 & 0.0 & --- & 134.4 \\
+\midrule
+Risk-based & 35.7 & 4,310 & 32.8 & 235.2 & 6.5 & 0.0 & 41.1 & 43.5 & 0.0 & --- & 157.1 \\
+Public & 46.5 & 5,540 & 31.7 & 303.8 & 8.4 & 40.0 & 53.8 & 43.5 & 0.0 & --- & 174.9 \\
+OBP & 50.7 & 6,030 & 31.3 & 330.4 & 9.0 & 11.4 & 58.4 & 40.8 & 19.0 & 17.8 & \textbf{192.0} \\
+\bottomrule
+\end{tabular}}
+\caption{Expected totals per screening round, scaled to the 6.2 million residents in  Spain age 60--69 \citepalias{ine2025poblacion}. Benefits are changes against no screening.  Benefits minus costs equal the SP plus the PM net value.}\label{tab:comparison}
+\end{table}
+Risk-based invitation is the safest gain, as it only requires a risk model, finds more cancers with the same number of invitations, and improves on age-based invitation in every scenario considered. It gains by reaching more cancers and it is worth 22.7 million € per screening round against the status quo. The common incentive also has a positive effect but adds less, and less surely, as its value depends on how strongly participation responds to money. The OBP adds most, as it screens and detects more than the public scheme while spending less on incentives, using part of the saving for access support, leaving the PM about 2.8€ per invited citizen better off after paying the SP profit. Extrapolating nationally, the contract's net value to the PM exceeds that of the public scheme by 17.1 million € per round, and that of the status quo by 57.6 million €, with about 970{,}000 more citizens screened and around 870 deaths from CRC avoided against no screening, against 590 under the status quo.
+
+The contract is better than the public scheme for every $\theta$ draw. Its advantage derives from access support, which the PM is assumed unable to offer. Without it, the PM would pay the SP a margin for a campaign it could run itself. The advantage therefore requires access support be effective and cheap, that the PM be unable to provide at a similar cost, and that the SP costs not exceed the PM's. It does not require the PM to know the SP risk attitude, and competition between firms would increase it. The same holds under the age-based policy.
+
+%As a final note, inviting by risk changes who is invited, with 17\% fewer women and 1.4 million fewer citizens aged 60--69 than the status quo. Uptake rises in every group, however, so the contract still screens more of both, and detects more of their cancers, than the status quo.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions} \label{sec:conclusions}
+Raising participation in CRC screening entails designing policies for citizens whose preferences and beliefs the policymaker does not fully know and, when a provider runs the programme, for a provider whose costs and risk attitude does not fully know either. Adverarial risk analysis translates this into a single decision problem by letting the policymaker model each agent through random utilities and probabilities, forecasting how they may decide, and choosing the policy with highest expected utility. The framework is used to design and compare a public scheme and an outcome-based contract. It also tells the policymaker how uncertain each choice is and which inputs drive it.
+
+Applied to FIT screening on Spanish records, the procedure ranks the policies clearly. Inviting citizens by assessed risk rather than by age finds more cancers with the same invitations, in every scenario considered. A common incentive raises participation further by persuading citizens who underestimate their risk, although its value depends on how strongly participation responds to money. An outcome-based contract goes further still, as a provider that helps citizens return the test screens and detects more than the public scheme while spending less on incentives. This advantage survives the uncertainty about health outcomes, what the policymaker does not know about the provider, and a moderate risk aversion on the policymaker's part. Competition among service providers adds to it. A health authority can apply this procedure with its own data, also delivering which evidence is worth gathering first.
+ 
+More generally, adversarial risk analysis offers a way to design incentives and contracts when common-knowledge assumptions in principal-agent models are hard to defend. The principal states only its own beliefs about the agents, and the analysis shows the consequences of being uncertain, which uncertainties are worth reducing, and how robust the design is to the agents' risk attitudes and beliefs. This holds for real-world cases such as pay-for-performance schemes in health care or in social and environmental programmes delivered by private providers.
+
+The same approach applies to screening for other cancers, and other severe diseases, and to other public-private schemes, in which an authority must anticipate how both citizens and providers respond. Natural extensions include repeated screening rounds, in which incentives follow each citizen's history, and modelling the completion of the follow-up colonoscopy as a citizen decision, with an incentive of its own.
+
+%%%%%%%%%%%%%%%%%%%%%
+\appendix
+
+%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Notation}\label{app:notation}
+
+Table~\ref{tab:notation} lists the notation used throughout the paper. The parameters of the case study are collected in Tables~\ref{tab:theta}, \ref{tab:citizen_params}, \ref{tab:pm_params} and~\ref{tab:obp_params}.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{l p{0.72\linewidth}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{l}{\emph{Agents and population}} \\
+PM, C, SP & Policymaker, citizen, service provider \\
+$x$, $\mathbf{x}$ & Covariates of a citizen; of all citizens in the target population \\
+$scr(x)$ & Screening test assigned to a citizen with covariates $x$ ($\varnothing$: not invited) \\
+$\mathcal{T}$, $N_{\mathcal{T}}$ & Target population of invited citizens; its size \\
+\midrule
+\multicolumn{2}{l}{\emph{Uncertain outcomes}} \\
+$c$, $r$, $k$ & CRC status; test result (1 positive, 0 negative, $\varnothing$ not screened); colonoscopy completed \\
+$y$ & Screening episode completed, $y = \mathbb{I}_{\{r \neq \varnothing\}}(1 - r + k)$ \\
+$\zeta$, $\zeta_F$ & Probability of completing the colonoscopy after a positive test; with follow-up navigation \\
+$g$, $d$ & Stage at diagnosis (0 for no cancer); death from CRC within five years \\
+$\theta$ & Stage distributions $\boldsymbol{\phi}^{\text{scr}}, \boldsymbol{\phi}^{\text{cli}}$ and treatment costs $\boldsymbol{\tau}$, common to all citizens \\
+$\xi = (b, \chi)$ & Effects of access support and navigation, common to all citizens \\
+$\varepsilon$, $\bar\zeta$ & Effect of follow-up navigation; highest attainable completion \\
+$\mathbf{c}, \mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}$ & Vectors of the above over the target population \\
+\midrule
+\multicolumn{2}{l}{\emph{Decisions}} \\
+$s$, $\mathbf{s}$ & Citizen decision (1 screens, 0 declines); vector over the target population \\
+$\mathcal{T}_0$ & Citizens who do not respond to the invitation alone \\
+$\mathcal{I}$, $\mathcal{I}^*$ & Incentive, paid when the screening episode is completed; optimal value \\
+$\ell = (\ell^{N}, \ell^{A})$; $\ell^{F}$ & Navigation and access support for a citizen; follow-up navigation for the campaign (1 yes, 0 no) \\
+$a = (\mathcal{I}, \ell)$; $\mathbf{a}$, $\mathcal{A}$ & Offer of the SP to a citizen; campaign; set of campaigns \\
+$z$, $z^*$; $Z$ & Contract: thresholds $z_1, z_2$, completion payment $z_3$, outcome payment $z_4$; optimum; set of contracts \\
+\midrule
+\multicolumn{2}{l}{\emph{Beliefs, forecasts and preferences}} \\
+$p_j$, $\pi_j$ & Agent $j$'s probabilities over outcomes; its forecast of another agent's decision \\
+$u_j$, $\psi_j$ & Utility and expected utility of agent $j$ \\
+$U_j$, $P_j$, $\Psi_j$; $F_j$ & Random utility, probabilities and expected utility modelling agent $j$; their law \\
+$\rho_j$ & Risk tolerance of agent $j$, in $U_j(w) = \rho_j\big(1 - \exp(-w/\rho_j)\big)$ (€) \\
+$t$ & Citizen type, a draw from $F_C$; $t_i = (\gamma_i, A_i, B_i)$ in the case study \\
+$F_C^{SP}$ & SP's random model of the citizen, $F_C$ in the case study \\
+$A_i$, $e$ & Whether a citizen notices the invitation; probability that they do \\
+$\mathbf{A}^*(z)$ & Random optimal campaign of the SP under $z$, as modelled by the PM \\
+\midrule
+\multicolumn{2}{l}{\emph{Contract and service provider}} \\
+$\mathcal{O}$; $q(\mathcal{O})$, $n(\mathcal{O})$ & Audited record; coverage; completed follow-up colonoscopies \\
+$n_F$ & Positive citizens contacted by follow-up navigation \\
+$BP(\mathcal{O})$, $obp(\mathcal{O}, z)$ & Base payment; total payment to the SP \\
+$\omega(q, z_1, z_2)$ & Share of the outcome payment earned at coverage $q$ \\
+$c_{N}$, $c_{A}$, $c_F$ & Unit costs of navigation, access support and follow-up navigation \\
+$m$ & SP's costs as a multiple of the PM's \\
+$M$, $V$ & SP's revenue as a multiple of $V$; expected payment under the contract for a neutral SP (not $V^j_{\text{future}}$) \\
+$J$ & Number of bidders (\ref{app:bidders}) \\
+\midrule
+\multicolumn{2}{l}{\emph{Valuation and computation}} \\
+$w_j$ & Net monetary value of the outcome to agent $j$ \\
+$V^{j}_{\text{future}}$, $V^{j}_{\text{treat}}$ & Value to agent $j$ of the health stream; of quality of life lost to cancer \\
+$Y(d, x)$ & Years survived: $\bar Y(x)$, or $t_D$ after a CRC death \\
+$\mathrm{PV}(Y, \lambda)$ & Present value at rate $\lambda$ of one unit per year over $Y$ years \\
+$N_C$, $N_R$, $N_\theta$, $N_{\emph{SP}}$ & Type draws, population replicates, draws of $\theta$ and draws from $F_{\emph{SP}}$ \\
+$\mathcal{G}_{\mathcal{I}}$, $\mathcal{G}$ & Grids of incentives and of contracts \\
+\caption{Notation. Index $j$ stands for an agent.}\label{tab:notation} \\
+\end{longtable}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Data and underlying models}\label{app:models}
+
+\paragraph{Data} We use annual health assessments of adult workers insured by a private provider in Spain, 2012--2016, linked through the postal code to census data of the INE for socioeconomic status and education: some 2.4 million records over 66 variables. Years 2012--2015 build the models below; 2016, with $339{,}707$ citizens, validates them and evaluates the schemes of this paper. Insured workers are likely healthier and better off than those invited to screening, so our risk distribution may differ from a programme's; baseline uptake, in contrast, is calibrated to the Spanish programmes.
+
+\paragraph{Risk model} A Bayesian network for CRC was learnt from these data and expert knowledge, by structure learning and then local distributions at each node \citep{corrales2024colorectal}. It quantifies the influence of modifiable risk factors, such as alcohol or smoking, and of conditions, such as diabetes or hypertension, and gives the probability $p(c = 1 \mid x)$ used throughout: on all covariates it is the PM's assessment, on those the citizen reads, the citizen's (Section~\ref{sec:public_scheme_modelling}). Software is available at \texttt{\url{https://github.com/DanielCorralesAlonso/CRC_Risk_BN}}.
+
+%\paragraph{Screening model} Building on that network, \cite{corrales2025decision} construct an influence diagram for personalised screening, integrating comfort, costs, complications and information through a multi-attribute utility model, and conclude that risk-based strategies dominate the age-based ones followed in many European countries. That conclusion motivates the risk-based policy compared here, but its objective is not the one this paper maximises: screening policies are fixed exogenously in Section~\ref{sec:basic_setup} and evaluated under the valuation of Section~\ref{sec:common_framework}, so only $p(c = 1 \mid x)$ and the test characteristics are carried over. Software is available at \texttt{\url{https://github.com/DanielCorralesAlonso/Decision_Model_Screening_CRC}}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Inputs from public sources}\label{appendix:prob}
+
+This appendix collects the inputs of Section~\ref{sec:common_framework} and of the agents' models that are taken from published sources.
+
+\paragraph{Life expectancy and quality of life} Table~\ref{tab:age_stratified} gives, for each age group, the remaining life expectancy $\bar Y$, read from the 2024 life table \citepalias{ine2024mortalidad}, and the EQ-5D population norm $h$ \citep{garcia2016normative}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+
+\begin{tabular}{c c c}
+\toprule
+\textbf{Age group} & \textbf{$\bar Y$ (yr)} & \textbf{$h$} \\
+\midrule
+20--29 & 59.5  & 0.966 \\
+30--39 & 49.7  & 0.963 \\
+40--49 & 40.0  & 0.939 \\
+50--59 & 30.65 & 0.911 \\
+60--69 & 21.9  & 0.884 \\
+\bottomrule
+\end{tabular}
+\caption{Remaining life expectancy, at the midpoint of the age group, and EQ-5D norms.}\label{tab:age_stratified}
+\end{table}
+
+\paragraph{Screening tests} Table~\ref{tab:screening_tests} gives the tests' performance \citep{barre2020cost}, unit costs \citep{arrospide2018cost} and discomfort weights $\kappa$ (Section~\ref{sec:citizen_model}). Programme costs are inflated to 2024€ with the health component of the Harmonised Index of Consumer Prices for Spain \citep{eurostat_hicp}, to state all costs in a common price year \citep{turner2019adjusting}.
+\begin{table}[h!]
+\centering
+\footnotesize
+
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Test} & \textbf{Sensitivity} & \textbf{Specificity} & \textbf{Cost (€)} & $\kappa$ \\
+\midrule
+FIT                     & 0.750 & 0.966 & 1.15   & 1  \\
+Confirmatory colonoscopy & ---   & ---   & 541.00 & 10 \\
+\bottomrule
+\end{tabular}
+\caption{Screening test attributes.}\label{tab:screening_tests}
+\end{table}
+
+\paragraph{Stage, survival and treatment} Table~\ref{tab:death_prob} gives the stage parameters. The stage distributions at diagnosis of screen-detected and other cancers, and the five-year survival $S_g$ of the latter, come from the Spanish registries in \citet{cardoso2022overall} and are used for all age groups. Net of other-cause mortality, the probability of dying of the cancer within five years is $\delta_g = 1 - S_g/S_0$, with $S_0 = 0.963$ \citepalias{ine2024mortalidad}. The stage shares shown are the means of the Dirichlet distributions of $\boldsymbol{\phi}^{\text{scr}}$ and $\boldsymbol{\phi}^{\text{cli}}$, whose concentrations, $\alpha_0 = 100$ and $200$, match the variation across the eight populations of that study. Treatment costs $\tau_g$ are sixteen-year costs \citep{corral2015estimation}, discounted at 3\% and inflated from 2005€ with the same index ($\times 1.168$); their standard errors are the 95\% interval widths divided by 3.92. Quality-of-life decrements $\Delta h_g$ and durations $T_g$ are from \citet{djalalov2014review}, rescaled from a reference weight of $0.90$ to $h$. The bottom rows average over the mean stage distributions, with QALY loss $\sum_g \phi_g\, \Delta h_g\, \mathrm{PV}(T_g, \lambda_{\emph{PM}})$ at $h = 0.884$.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+
+\begin{tabular}{c c c c c c c}
+\toprule
+\textbf{Stage $g$} & \textbf{$S_g$ (\%)} & \textbf{$\delta_g$} & \textbf{$\tau_g$ (€)} & \textbf{$\Delta h_g$ ($T_g$)} & \textbf{$\phi^{\text{scr}}_g$ (\%)} & \textbf{$\phi^{\text{cli}}_g$ (\%)} \\
+\midrule
+I   & 85.6 & 0.111 & 37{,}103 (2{,}849) & $0.05\,h/0.90$ (1 yr)  & 50.9 & 19.1 \\
+II  & 77.8 & 0.192 & 48{,}037 (1{,}689) & $0.05\,h/0.90$ (1 yr)  & 18.0 & 24.7 \\
+III & 67.4 & 0.300 & 55{,}707 (2{,}716) & $0.05\,h/0.90$ (1 yr)  & 24.2 & 32.0 \\
+IV  & 16.9 & 0.825 & 32{,}785 (942)      & $0.24\,h/0.90$ ($t_D$) &  6.8 & 24.1 \\
+\midrule
+\multicolumn{5}{l}{Death probability, $\bar\delta = \boldsymbol{\phi} \cdot \boldsymbol{\delta}$} & 0.220 & 0.364 \\
+\multicolumn{5}{l}{Expected treatment cost, $\boldsymbol{\phi} \cdot \boldsymbol{\tau}$ (€)} & 43{,}289 & 44{,}728 \\
+\multicolumn{5}{l}{Expected QALY loss from treatment} & 0.082 & 0.171 \\
+\bottomrule
+\end{tabular}
+\caption{Stage-specific parameters. Stage distributions and survival: Spanish registries. Standard errors of $\tau_g$ in parentheses.}\label{tab:death_prob}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Simulation approaches}\label{app:simulation}
+\subsection{Public scheme}\label{app:simulation_public}
+The PM models the citizens through $(U_C, P_C) \sim F_C$ and knows its own utility $u_{\emph{PM}}$. One scheme forecasts the citizens' decisions; the other uses these forecasts to estimate the PM's expected utility $\psi_{\emph{PM}}(\mathcal{I} \mid \mathcal{T})$ of Section~\ref{sec:incent} and maximise it.
+
+\subsubsection{Forecasting citizens' decisions}\label{app:simulation_public_forecast}
+For a citizen with covariates $x$ and an incentive $\mathcal{I}_h$:
+\begin{enumerate}
+  \item For $n = 1, \dots, N_C$, sample a type $(u_C^{(n)}, p_C^{(n)}) \sim F_C$, compute $\psi_C^{(n)}(s \mid \mathcal{I}_h, x)$ of \eqref{eq:randexp} for $s \in \{0, 1\}$ and the decision $s_n^* = \arg\max_s \psi_C^{(n)}(s \mid \mathcal{I}_h, x)$.
+  \item Estimate $\pi_{\emph{PM}}(s \mid \mathcal{I}_h, x)$ by the fraction of draws with $s_n^* = s$.
+\end{enumerate}
+Citizens who share the covariates on which the problem depends share this forecast, so it is computed once per covariate profile.
+
+\subsubsection{Finding the optimal incentive}\label{app:simulation_public_utility}
+\begin{enumerate}
+  \item For each incentive $\mathcal{I}_h$ in a grid $\mathcal{G}_{\mathcal{I}}$, forecast the citizens' decisions as in \ref{app:simulation_public_forecast}.
+  \item For $q = 1, \dots, N_R$, sample $\theta^{(q)} \sim p_{\emph{PM}}(\theta)$ and, for each citizen $i \in \mathcal{T}$, $c_i \sim p_{\emph{PM}}(c \mid x_i)$, $s_i \sim \pi_{\emph{PM}}(s \mid \mathcal{I}_h, x_i)$, $r_i \sim p(r \mid c_i, s_i)$, $k_i \sim p(k \mid r_i)$, $g_i \sim p(g \mid c_i, k_i, \theta^{(q)})$ and $d_i \sim p(d \mid g_i)$, and evaluate $u^{(q)} = u_{\emph{PM}}(\mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}, \mathcal{I}_h, \mathbf{x}, \theta^{(q)})$. Estimate $\widehat{\psi}_{\emph{PM}}(\mathcal{I}_h \mid \mathcal{T}) = \frac{1}{N_R} \sum_{q} u^{(q)}$.
+  \item Fit a metamodel $\widetilde{\psi}_{\emph{PM}}(\mathcal{I})$ to the estimates \citep{gramacy2020surrogates}, and set $\mathcal{I}^* = \arg\max_{\mathcal{I}} \widetilde{\psi}_{\emph{PM}}(\mathcal{I})$.
+\end{enumerate}
+All incentives share the same random draws, i.e.\ common random numbers \citep{nelson2021foundations}, so their differences are estimated precisely. We use $N_C = 500$, $N_\theta = 200$ and $N_R = 1{,}000$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Outcome-based payment}\label{app:simulation_OBP}
+Besides the ingredients of \ref{app:simulation_public}, the schemes require the finite set $\mathcal{A}$ of campaigns, which includes declining the contract, and the PM's random model of the SP, $(U_{\emph{SP}}, P_{\emph{SP}}) \sim F_{\emph{SP}}$. One scheme forecasts the SP's campaign under a contract; the other estimates the PM's expected utility of each contract and maximises it.
+
+\subsubsection{Forecasting the SP's campaign}\label{app:simulation_OBP_incentive}
+For a contract $z$ and $n = 1, \dots, N_{\emph{SP}}$:
+\begin{enumerate}
+  \item Sample $(u^{(n)}_{\emph{SP}}, p^{(n)}_{\emph{SP}}) \sim F_{\emph{SP}}$. The latter comprises the SP's beliefs about outcomes and about the lever effects $\xi$, and its forecast $\pi^{(n)}_{\emph{SP}}(s \mid a, x, \xi)$ of the citizens' decisions, obtained from its model of the citizens as in \ref{app:simulation_public_forecast}.
+  \item For each campaign $\mathbf{a} \in \mathcal{A}$, estimate $\Psi^{(n)}_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T})$ of \eqref{eq:sp_util} as the mean, over $N_R$ replicates, of $u^{(n)}_{\emph{SP}}$ of the net value \eqref{eq:wsp}. Each replicate samples $\xi \sim p^{(n)}_{\emph{SP}}(\xi)$ and, for each citizen, $c_i \sim p^{(n)}_{\emph{SP}}(c \mid x_i)$, $s_i \sim \pi^{(n)}_{\emph{SP}}(s \mid a_i, x_i, \xi)$, including any support for non-responders, $r_i \sim p(r \mid c_i, s_i)$ and $k_i \sim p(k \mid r_i, \ell^F)$, which form the audited record $\mathcal{O}$.
+  \item Record $\mathbf{a}^{(n)}(z) = \arg\max_{\mathbf{a} \in \mathcal{A}} \Psi^{(n)}_{\emph{SP}}(\mathbf{a} \mid z, \mathcal{T})$.
+\end{enumerate}
+The frequency of each choice estimates the forecast $\pi_{\emph{PM}}(\mathbf{a} \mid z, \mathcal{T})$ of \eqref{eq:sp_forecast}.
+
+\subsubsection{Finding the optimal contract}\label{app:simulation_OBP_utility}
+\begin{enumerate}
+  \item For each contract $z$ in a grid $\mathcal{G}$, forecast the SP's campaign as in \ref{app:simulation_OBP_incentive}.
+  \item For $q = 1, \dots, N_R$, sample $\mathbf{a}^{(q)} \sim \pi_{\emph{PM}}(\cdot \mid z, \mathcal{T})$ (if the SP declines, the PM runs the programme itself without incentive), $\theta^{(q)} \sim p_{\emph{PM}}(\theta)$, $\xi^{(q)} \sim p_{\emph{PM}}(\xi)$ and, for each citizen, $c_i$, $s_i \sim \pi_{\emph{PM}}(s \mid a^{(q)}_i, x_i, \xi^{(q)})$, $r_i$, $k_i$, $g_i$ and $d_i$ as above; form $\mathcal{O}$ and evaluate $u^{(q)} = u_{\emph{PM}}(\mathbf{r}, \mathbf{k}, \mathbf{g}, \mathbf{d}, \mathbf{x}, \theta^{(q)}, \mathcal{O}, z)$. Estimate $\widehat{\psi}_{\emph{PM}}(z \mid \mathcal{T}) = \frac{1}{N_R} \sum_{q} u^{(q)}$.
+  \item Set $z^*$ to the maximiser of $\widehat{\psi}_{\emph{PM}}$ over $\mathcal{G}$, or of a metamodel fitted to it.
+\end{enumerate}
+As before, all contracts and campaigns share the same random draws. In the case study, the SP shares the PM's beliefs and citizen model, so $F_{\emph{SP}}$ reduces to the PM's prior on the SP's cost multiple $m$ and size $M$ (Table~\ref{tab:obp_params}). An SP more (less) optimistic than the PM about support takes each effect to be the larger (smaller) of two draws from the PM's prior.
+
+
+\section{Several potential service providers}\label{app:bidders}
+Suppose that the PM offers $z$ to $J$ firms, and assume that (i) their preferences and beliefs are independent draws from $F_{\emph{SP}}$; (ii) each firm decides whether to take the contract, and which campaign to run, as if it were the only one; and (iii) the contract is awarded at random among the firms willing to take it. Then each firm declines ($\varnothing$) independently with probability $\pi_\varnothing = \pi_{\emph{PM}}(\varnothing \mid z, \mathcal{T})$, all do with probability $\pi_\varnothing^{J}$, and the winner behaves as a single firm that accepts, so the PM's expected utility when some firm takes the contract, $\psi_1(z)$, does not depend on $J$. With $\psi_0$ that when none does,
+\begin{equation}\label{eq:bidders}
+\psi^{(J)}_{\emph{PM}}(z) = \big(1 - \pi_\varnothing^{J}\big)\, \psi_1(z) + \pi_\varnothing^{J}\, \psi_0 .
+\end{equation}
+At the best contract for a single firm, $z^*_1$, $\psi_1(z^*_1) \geq \psi_0$, as otherwise a contract that no firm accepts would be better. Hence $\psi^{(J)}_{\emph{PM}}(z^*_1) \geq \psi^{(1)}_{\emph{PM}}(z^*_1)$, and the single SP of the main text gives a lower bound. This need not hold if the firms' costs are correlated, if the award favours firms whose campaigns are worse for the PM, or if firms compete on price; \citet{banks2015adversarial} discuss auctions in ARA.
+
+\section*{Data availability}
+The medical records used in the case study were provided by Quirón Prevención and contain private health data of individuals; they cannot be shared under the agreement with the data provider. The code to reproduce the models and analyses is available at \url{https://github.com/DanielCorralesAlonso/optimized_crc_incentives_ara}.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Daniel Corrales:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing. \textbf{Carmine Apice:} Validation, Writing -- review \& editing. \textbf{Domenico Di Francesco:} Validation, Writing -- review \& editing. \textbf{David Rios Insua:} Conceptualization, Methodology, Supervision, Funding acquisition, Project administration, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+Carmine Apice and Domenico Di Francesco are employed by Ernst \& Young, which provides advisory services to public and private organisations, including in healthcare and public-private partnerships. Ernst \& Young had no role in the design of the study, the analysis or the decision to submit the article. The other authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the authors used Claude (Anthropic) to assist in drafting text, implementing code and discussing ideas. After using this tool, the authors reviewed and edited the content as needed, verified all mathematical derivations and results, and take full responsibility for the content of the published article.
+
+\section*{Acknowledgements}
+\textbf{Funding:} This work was supported by the AXA-ICMAT Chair in Adversarial Risk Analysis; the Spanish Ministry of Science project PID2025-1724120B-C21; Severo Ochoa Grant CEX2023-001347-S funded by MICIU/AEI/10.13039/501100011033; the European Union's Horizon 2020 Research and Innovation Programme under Grant Agreement N. 101097036 (ONCOSCREEN); and the European Commission – NextGenerationEU, through the Momentum CSIC Programme: Develop Your Digital Talent. Computationally, it was made possible through the access granted by the Galician Supercomputing Center (CESGA) to its supercomputing infrastructure. %The supercomputer FinisTerrae III and its permanent data storage system have been funded by the NextGeneration EU 2021 Recovery, Transformation and Resilience Plan, ICT2021-006904, and also from the Pluriregional Operational Programme of Spain 2014-2020 of the European Regional Development Fund (ERDF), ICTS-2019-02-CESGA-3, and from the State Programme for the Promotion of Scientific and Technical Research of Excellence of the State Plan for Scientific and Technical Research and Innovation 2013-2016 State subprogramme for scientific and technical infrastructures and equipment of ERDF, CESG15-DE-3114. 
+We further thank Quirón Prevención for providing the data used in the case study.
+The funders had no involvement in the study design, the analysis and interpretation of the data, the writing of the article or the decision to submit it for publication.
+
+\bibliography{sample}
+
+\end{document}
