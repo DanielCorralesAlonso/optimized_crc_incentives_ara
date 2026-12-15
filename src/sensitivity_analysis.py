@@ -23,7 +23,7 @@ import screening_policies as sp
 
 OUTDIR  = os.path.join("outputs", "sensitivity")
 V_GRID  = np.arange(15_000.0, 60_000.0 + 1.0, 2_500.0)
-V_MARKS = (25_000.0, 30_000.0)
+V_MARKS = (30_000.0,)                       # the baseline value of a QALY
 OPTIONS = ("Age-based, no incentive", "Age-based, optimal incentive",
            "Risk-based, no incentive", "Risk-based, optimal incentive")
 SCENARIOS = [                                   # (block, label, public folder suffix)
@@ -144,19 +144,17 @@ def plot_v_sweep(df, path):
     for p, label, col in (("age", "Age-based", _C_AGE), ("risk", "Risk-based", _C_RISK)):
         ax_i.fill_between(v, df[f"I_{p}_lo"], df[f"I_{p}_hi"], color=col, alpha=0.15)
         ax_i.plot(v, df[f"I_{p}"], color=col, lw=2.2, label=label)
-    styles = (("0.45", "--"), (_C_AGE, "-"), (_C_RISK, "--"), (_C_RISK, "-"))
+    styles = ((_C_AGE, "--"), (_C_AGE, "-"), (_C_RISK, "--"), (_C_RISK, "-"))
     for j, (col, ls) in enumerate(styles):
         ax_p.plot(v, df[f"p_best_{j}"], color=col, ls=ls, lw=2.2, label=OPTIONS[j])
     for ax in (ax_i, ax_p):
         for vm in V_MARKS:
-            ax.axvline(vm / 1e3, color="0.6", ls=":", lw=1)
-        ax.set_xlabel("Value of a QALY, $v$ (thousand EUR)")
-    ax_i.set_ylabel("Optimal incentive (EUR)")
-    ax_i.set_title("Optimal common incentive")
+            ax.axvline(vm / 1e3, color="0.5", ls="--", lw=1)
+        ax.set_xlabel("Value of a QALY, $v$ (thousand €)")
+    ax_i.set_ylabel("Optimal incentive (€)")
     ax_i.legend(frameon=False, loc="upper left")
     ax_p.set_ylim(-0.02, 1.02)
     ax_p.set_ylabel("Probability of being the best option")
-    ax_p.set_title("Acceptability of each option")
     ax_p.legend(frameon=False, loc="center right")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

@@ -110,7 +110,8 @@ if __name__ == "__main__":
     print(view.to_string(index=False, float_format=lambda v: f"{v:,.1f}"))
 
     # Figure: both arms' expected net benefit against no screening, with 95% bands.
-    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    plt.rcParams.update({"font.size": 13})            # legible at 0.6 of the text width
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
     for arm, name in ARMS:
         k, c, _ = data[arm]
         ref = refine_optimum(k, c.mean(axis=0))
@@ -118,22 +119,21 @@ if __name__ == "__main__":
         ax.fill_between(k, np.percentile(c, 2.5, axis=0),
                         np.percentile(c, 97.5, axis=0), color=col, alpha=0.15)
         ax.plot(ref["K_dense"], ref["u_dense"], color=col, lw=2.2,
-                label=f"{name}-based FIT: $\\mathcal{{I}}^*$ = {ref['K_opt']:.0f} €, "
-                      f"{ref['u_opt']:.1f} €/capita")
+                label=f"{name}-based: $\\mathcal{{I}}^*$ = {ref['K_opt']:.1f} €, "
+                      f"value {ref['u_opt']:.1f} €")
         ax.plot(ref["K_opt"], ref["u_opt"], marker="*", ms=14, mfc="white",
                 mec=col, mew=2, ls="none")
     ax.axhline(float(sq.mean()), color="0.5", ls=":", lw=1.4,
-               label=f"Status quo (age-based, no incentive): {sq.mean():.1f} €")
+               label=f"Status quo: {sq.mean():.1f} €")
     ax.axhline(0.0, color="0.35", ls="--", lw=1, label="No screening")
     ax.set_xlim(0, 60)
     vis = k0 <= 60
     lo = min([0.0] + [np.percentile(data[a][1][:, vis], 2.5, axis=0).min() for a, _ in ARMS])
     hi = max(np.percentile(data[a][1][:, vis], 97.5, axis=0).max() for a, _ in ARMS)
     ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.05 * (hi - lo))
-    ax.set_xlabel("Incentive $\\mathcal{I}$ (EUR)")
-    ax.set_ylabel("Net benefit vs no screening (EUR per capita)")
-    ax.set_title("Risk-based vs age-based FIT screening")
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.set_xlabel("Incentive $\\mathcal{I}$ (€)")
+    ax.set_ylabel("Net benefit (€ per invited citizen)")
+    ax.legend(frameon=False, fontsize=11, loc="lower left", bbox_to_anchor=(0.0, 0.0))
     fig.tight_layout()
     fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.png"), dpi=150)
     fig.savefig(os.path.join(OUTDIR, "targeting_net_benefit.pdf"))  # vector, for the journal

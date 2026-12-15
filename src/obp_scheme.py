@@ -187,7 +187,7 @@ def plot_obp(tab, z_star, v_pub, outpath):
     ax_t, ax_p, cax = (fig.add_subplot(gs[0, i]) for i in range(3))
     star = dict(marker="*", ms=15, mfc="white", mec=_C_INK, mew=1.4, ls="none")
     every_other = lambda vals: [i for i, v in enumerate(vals) if round(v * 20) % 2 == 0]
-    euros = lambda v: "0" if v == 0 else (f"{v / 1000:g}k" if v >= 1000 else f"{v:g}")
+    euros = lambda v: f"{v:,.0f}"
 
     def heatmap(ax, heat, rows, cols, xticks, yticks, xfmt, yfmt, xlabel, ylabel, title,
                 zx, zy):
